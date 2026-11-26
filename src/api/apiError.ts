@@ -52,7 +52,7 @@ export class ApiError extends Error {
     }
 
     public static networkError(err?: Error | unknown): ApiError {
-        const message = 'Layanan backend sedang tidak dapat dijangkau. Silakan periksa koneksi atau coba beberapa saat lagi.';
+        const message = 'terputus dari server. Harap periksa koneksi internet Anda atau coba beberapa saat lagi.';
         return new ApiError(message, 0, {
             rawMessage: err instanceof Error ? err.message : String(err),
             isNetworkError: true,

@@ -15,20 +15,17 @@ export const getInvoiceByOrderId = async (orderId: string): Promise<{ data: Invo
     });
 };
 
+/**
+ * Generate invoice untuk sebuah order.
+ * Single-call, tanpa fallback try-catch — error dibiarkan propagate ke caller
+ * agar penanganan gagal terpusat dan tidak terjadi double-submission.
+ */
 export const generateInvoiceApi = async (orderId: string): Promise<{ data: InvoiceData; status: string }> => {
-    try {
-        return await httpClient.post<{ data: InvoiceData; status: string }>(
-            '/invoices/customer',
-            { order_id: orderId },
-            { idempotencyKey: true, skipAuth: true }
-        );
-    } catch {
-        return await httpClient.post<{ data: InvoiceData; status: string }>(
-            '/invoices',
-            { order_id: orderId },
-            { idempotencyKey: true, skipAuth: true }
-        );
-    }
+    return httpClient.post<{ data: InvoiceData; status: string }>(
+        '/invoices/customer',
+        { order_id: orderId },
+        { idempotencyKey: true, skipAuth: true }
+    );
 };
 
 export const syncInvoiceStatusApi = async (id: string): Promise<{ data: InvoiceData; status: string }> => {

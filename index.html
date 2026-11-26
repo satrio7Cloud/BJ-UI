@@ -1,18 +1,32 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/car.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Urus Kendaraan</title>
-    <!-- Midtrans Snap Sandbox -->
-    <script
-      src="https://app.midtrans.com/snap/snap.js"
-      data-client-key="Mid-client-At0tGD3z26S11LZa"
-    ></script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/car.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urus Kendaraan</title>
+  <!-- Midtrans Snap: client key diinjeksi dari env Vite (%VITE_MIDTRANS_CLIENT_KEY%) -->
+  <script>
+    (function () {
+      var clientKey = "%VITE_MIDTRANS_CLIENT_KEY%";
+      // Abaikan jika env belum terisi (placeholder tidak tergantikan oleh Vite)
+      if (!clientKey || clientKey.indexOf("%VITE_") === 0) {
+        console.warn("[Midtrans] VITE_MIDTRANS_CLIENT_KEY Snap tidak dimuat.");
+        return;
+      }
+      var script = document.createElement("script");
+      script.src = "https://app.midtrans.com/snap/snap.js";
+      script.setAttribute("data-client-key", clientKey);
+      script.async = true;
+      document.head.appendChild(script);
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

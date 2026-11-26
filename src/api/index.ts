@@ -6,6 +6,7 @@ export * from './companyProfile';
 export * from './customer';
 export * from './customerVehicle';
 export * from './dashboard';
+export * from './deliveryMethods';
 export * from './invoice';
 export * from './notification';
 export * from './order';

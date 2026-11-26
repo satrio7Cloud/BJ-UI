@@ -1,5 +1,6 @@
 import { ApiError } from './apiError';
 import { API_BASE_URL } from './config';
+import { ADMIN_PATHS } from '../shared/utils/constants';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
 
@@ -141,8 +142,6 @@ export class HttpClient {
                 }
             }
         }
-
-
 
         // Catatan: Header kustom seperti Idempotency-Key tidak diinjek ke HTTP header browser
         // agar tidak memicu pemblokiran CORS Preflight (Access-Control-Allow-Headers).
@@ -332,11 +331,10 @@ export class HttpClient {
                     // Jika respons gagal (!ok), tangani error & token expired
                     if (!response.ok) {
                         // Jika 401 Unauthorized (token habis/tidak valid), bersihkan session & arahkan ke login
-                        if (response.status === 401 && !options.skipAuth) {
+                        if (response.status === 401 && !skipAuth) {
                             localStorage.removeItem("adminToken");
 
-                            const adminPaths = ["/dashboard", "/invoice", "/vehicles", "/settings"];
-                            const isOnAdminPage = adminPaths.some((path) =>
+                            const isOnAdminPage = ADMIN_PATHS.some((path) =>
                                 window.location.pathname.startsWith(path)
                             );
 
