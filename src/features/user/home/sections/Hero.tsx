@@ -1,111 +1,152 @@
-import { ArrowRight, CheckCircle2, Clock, Sparkles } from "lucide-react";
-import hero from "../../../../assets/hero.png";
+
+import {
+  ArrowRight,
+  Calculator,
+  ShieldCheck,
+  Clock3,
+  Headset,
+  CheckCircle2,
+} from "lucide-react";
 
 export default function Hero() {
   return (
     <section
       id="beranda"
-      className="relative overflow-hidden text-slate-800 pt-20 sm:pt-24 pb-12 lg:pb-20"
+      className="relative isolate overflow-hidden bg-[#F7FAFC]"
     >
-      {/* Ambient Background Gradient for Mobile & Desktop */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-linear-to-b from-emerald-100/50 via-emerald-50/20 to-transparent pointer-events-none -z-10 blur-3xl" />
+      {/* Background */}
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_35%,#FFF0C2_0,transparent_32%),linear-gradient(115deg,#F8FBFD_0%,#FFFFFF_55%,#F2F7FA_100%)]" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-8 items-center">
-          {/* LEFT CONTENT */}
-          <div className="max-w-2xl text-left mx-auto lg:mx-0">
-            {/* Top Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 mb-5 sm:mb-6 shadow-xs">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                Layanan Cepat Online & Offline
-              </span>
+      <div className="mx-auto grid min-h-[570px] max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-4 lg:px-8 lg:py-8">
+
+        {/* HERO TEXT */}
+        <div className="relative z-10 max-w-[600px]">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white px-4 py-2 text-xs font-bold text-[#092D4B] shadow-sm sm:text-sm">
+            <ShieldCheck size={17} className="text-[#D99B08]" />
+            Biro Jasa Kendaraan Terpercaya
+          </div>
+
+          <h1 className="text-[36px] font-black leading-[1.12] tracking-[-0.04em] text-[#092D4B] sm:text-5xl lg:text-[52px]">
+            Urusan Kendaraan
+            <span className="block">Jadi Lebih Mudah</span>
+          </h1>
+
+          <div className="mt-4 inline-block rounded-xl bg-[#F4B817] px-4 py-2.5 text-xl font-black leading-tight text-[#092D4B] shadow-sm sm:text-2xl lg:text-[27px]">
+            Cepat, Aman, dan Terpercaya
+          </div>
+
+          <p className="mt-5 max-w-[510px] text-sm leading-relaxed text-slate-600 sm:text-base">
+            Bantu urus pajak motor, mobil, STNK, BPKB, balik nama,
+            hingga mutasi kendaraan. Proses lebih praktis dengan
+            informasi yang jelas dan transparan.
+          </p>
+
+          {/* TRUST POINTS */}
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+            {[
+              "Proses praktis",
+              "Informasi transparan",
+              "Layanan kendaraan",
+            ].map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#092D4B] sm:text-sm"
+              >
+                <CheckCircle2 size={16} className="text-[#D99B08]" />
+                {item}
+              </div>
+            ))}
+          </div>
+
+          {/* BUTTONS */}
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="#layanan"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#092D4B] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-950/15 transition-all hover:-translate-y-0.5 hover:bg-[#12466C]"
+            >
+              Lihat Layanan
+              <ArrowRight size={17} />
+            </a>
+
+            <a
+              href="#cek-pajak"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#092D4B]/20 bg-white px-7 py-3.5 text-sm font-bold text-[#092D4B] transition-all hover:-translate-y-0.5 hover:border-[#F4B817] hover:bg-amber-50"
+            >
+              <Calculator size={17} />
+              Cek Estimasi Pajak
+            </a>
+          </div>
+
+          {/* TRUST FEATURES */}
+          <div className="mt-9 grid grid-cols-3 gap-3 border-t border-slate-200 pt-6">
+            <div className="flex items-start gap-2">
+              <Clock3 size={22} className="shrink-0 text-[#D99B08]" />
+              <div>
+                <div className="text-xs font-extrabold text-[#092D4B] sm:text-sm">
+                  Praktis
+                </div>
+                <div className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+                  Lebih mudah
+                </div>
+              </div>
             </div>
 
-            {/* Heading */}
-            <h1 className="text-3xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-tight mb-4 sm:mb-6 leading-[1.15]">
-              Urus Pajak Kendaraan <br className="hidden sm:block" />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-900 via-emerald-800 to-teal-700">
-                Cepat, Aman, & Terpercaya
-              </span>
-            </h1>
-
-            {/* Description */}
-            <p className="text-sm sm:text-lg text-slate-600 mb-6 sm:mb-8 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
-              Perpanjang STNK tahunan, 5 tahunan, balik nama, hingga cetak KTL
-              tanpa perlu antre berjam-jam. Dokumen diantar langsung ke rumah
-              Anda.
-            </p>
-
-            {/* Buttons (Responsive Stack in Mobile, Row in Tablet/Desktop) */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 sm:mb-10 w-full sm:w-auto">
-              <a
-                href="#cek-pajak"
-                className="group flex items-center justify-center gap-2 bg-emerald-900 text-white text-sm sm:text-base font-semibold px-6 sm:px-8 py-3.5 rounded-2xl sm:rounded-full hover:bg-emerald-800 transition-all shadow-lg shadow-emerald-900/25 active:scale-[0.98]"
-              >
-                Cek Estimasi Pajak
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-
-              <a
-                href="#layanan"
-                className="flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 text-sm sm:text-base font-semibold px-6 sm:px-8 py-3.5 rounded-2xl sm:rounded-full hover:bg-slate-50 transition-all shadow-xs active:scale-[0.98]"
-              >
-                Lihat Layanan
-              </a>
+            <div className="flex items-start gap-2">
+              <ShieldCheck size={22} className="shrink-0 text-[#D99B08]" />
+              <div>
+                <div className="text-xs font-extrabold text-[#092D4B] sm:text-sm">
+                  Terpercaya
+                </div>
+                <div className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+                  Proses jelas
+                </div>
+              </div>
             </div>
 
-            {/* Features list (Compact Pills on Mobile) */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-600 font-medium">
-              <div className="flex items-center gap-1.5 bg-white/80 border border-slate-200/80 px-3 py-1.5 rounded-full shadow-xs">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Proses 1-3 Hari</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-white/80 border border-slate-200/80 px-3 py-1.5 rounded-full shadow-xs">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>10.000+ Pelanggan</span>
-              </div>
-              <div className="flex items-center gap-1.5 bg-white/80 border border-slate-200/80 px-3 py-1.5 rounded-full shadow-xs">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Garansi Dokumen Asli</span>
+            <div className="flex items-start gap-2">
+              <Headset size={22} className="shrink-0 text-[#D99B08]" />
+              <div>
+                <div className="text-xs font-extrabold text-[#092D4B] sm:text-sm">
+                  Bantuan
+                </div>
+                <div className="mt-1 text-[10px] text-slate-500 sm:text-xs">
+                  Siap membantu
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* RIGHT VISUAL */}
-          <div className="relative mt-4 lg:mt-0">
-            {/* Background decorative blob */}
-            <div className="absolute inset-0 bg-linear-to-tr from-emerald-200/60 to-teal-100/40 rounded-3xl sm:rounded-[3rem] transform rotate-2 sm:rotate-3 scale-102 sm:scale-105 -z-10"></div>
+        {/* VEHICLE IMAGE */}
+        <div className="relative mx-auto mt-2 w-full max-w-[650px] lg:mt-0 lg:-mr-10">
+          <div className="absolute left-1/2 top-1/2 h-[75%] w-[75%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F4B817]/15 blur-3xl" />
 
-            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl bg-white p-2 sm:p-4 border border-slate-100">
-              <img
-                src={hero}
-                alt="Ilustrasi Pengurusan Kendaraan"
-                className="relative w-full h-auto rounded-xl sm:rounded-2xl object-cover bg-slate-50"
-              />
-            </div>
+          <img
+            src="/car.png"
+            alt="Kendaraan untuk layanan BANTU URUSIN"
+            className="relative z-10 h-auto max-h-[440px] w-full object-contain object-center lg:max-h-[500px] lg:object-right"
+          />
 
-            {/* Floating Badge (Adapted for Mobile & Desktop) */}
-            <div className="relative mt-3 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-4 shadow-lg sm:shadow-xl shadow-slate-200/60 border border-slate-100 flex items-center gap-3 z-10">
-              <div className="bg-emerald-50 p-2.5 rounded-xl shrink-0">
-                <Clock className="w-5 h-5 text-emerald-600" />
+          <div className="absolute bottom-5 left-4 z-20 hidden rounded-2xl border border-white/80 bg-white/90 p-4 shadow-xl backdrop-blur-sm sm:block lg:bottom-8 lg:left-0">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-[#092D4B]">
+                <ShieldCheck size={22} />
               </div>
               <div>
-                <p className="text-xs sm:text-sm font-bold text-slate-800">
-                  Pelayanan Cepat & Akurat
+                <p className="text-sm font-extrabold text-[#092D4B]">
+                  BANTU URUSIN
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-500">
-                  Tracking real-time status pengurusan
+                <p className="text-xs text-slate-500">
+                  Biro Jasa Kendaraanmu
                 </p>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* BOTTOM ACCENT */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#092D4B] via-[#F4B817] to-[#092D4B]" />
     </section>
   );
 }

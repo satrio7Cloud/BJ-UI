@@ -1,100 +1,160 @@
-import { CheckCircle2, ShieldCheck, Target, Zap } from "lucide-react";
+
+import {
+  CheckCircle2,
+  ShieldCheck,
+  Target,
+  Zap,
+  ArrowUpRight,
+} from "lucide-react";
 
 export default function About() {
+  const advantages = [
+    "Melayani perorangan maupun armada perusahaan",
+    "Biaya transparan tanpa pungutan tersembunyi",
+    "Proses mengikuti prosedur resmi",
+    "Layanan pengiriman berkas yang aman",
+    "Tracking status berkas secara online",
+  ];
+
   return (
     <section
-      id="tentang"
-      className="py-12 sm:py-20 lg:py-24 relative overflow-hidden bg-transparent"
+      id="tentang-kami"
+      className="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
     >
-      {/* Decorative Background Elements */}
-      <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 sm:w-112.5 h-80 sm:h-112.5 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none"></div>
+      {/* BACKGROUND DECORATION */}
+      <div className="absolute -left-32 top-20 -z-10 h-80 w-80 rounded-full bg-amber-100/50 blur-3xl" />
+      <div className="absolute -bottom-32 -right-20 -z-10 h-96 w-96 rounded-full bg-blue-100/50 blur-3xl" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-center">
-          {/* TEXT SIDE */}
-          <div className="space-y-6 sm:space-y-8 text-center sm:text-left">
-            <div>
-              <span className="inline-flex items-center gap-1.5 mb-3 sm:mb-4 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full uppercase tracking-wider">
-                <Target size={14} />
-                Tentang Kami
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+
+          {/* LEFT CONTENT */}
+          <div>
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#946600]">
+              <Target size={16} />
+              Tentang Kami
+            </span>
+
+            <h2 className="text-3xl font-black leading-tight tracking-tight text-[#092D4B] sm:text-4xl lg:text-[46px]">
+              Solusi Praktis Pengurusan
+              <span className="mt-1 block text-[#D99B00]">
+                Administrasi Kendaraan
               </span>
+            </h2>
 
-              <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight tracking-tight">
-                Solusi Praktis Pengurusan <br className="hidden md:block" />
-                <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-900 via-emerald-800 to-teal-700">
-                  Administrasi Kendaraan
-                </span>
-              </h2>
-            </div>
+            <div className="mt-6 h-1.5 w-20 rounded-full bg-[#F4B817]" />
 
-            <p className="text-slate-600 text-sm sm:text-lg leading-relaxed">
-              Kami adalah penyedia jasa pengurusan administrasi kendaraan yang
-              berfokus pada{" "}
-              <strong className="text-slate-900 font-bold">
-                kemudahan, kecepatan, dan keamanan
-              </strong>{" "}
-              proses, memberikan Anda ketenangan pikiran tanpa harus antre
-              berjam-jam di Samsat.
+            <p className="mt-6 text-sm leading-7 text-slate-600 sm:text-base">
+              BANTU URUSIN hadir untuk membantu kebutuhan administrasi
+              kendaraan Anda dengan pelayanan yang mudah, cepat,
+              aman, dan transparan.
             </p>
 
-            <p className="text-slate-600 text-sm sm:text-lg leading-relaxed">
-              Mulai dari pengurusan STNK tahunan, 5 tahunan, BPKB, mutasi, balik
-              nama, hingga cetak KTL — semua dilakukan secara resmi, transparan,
-              dan sesuai prosedur kepolisian.
+            <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+              Mulai dari pengurusan pajak kendaraan, STNK, BPKB,
+              balik nama, hingga mutasi kendaraan. Kami membantu
+              Anda menjalani proses administrasi tanpa harus
+              repot mengurus semuanya sendiri.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
-              <div className="flex items-center justify-center sm:justify-start gap-3 bg-white border border-slate-200 px-4 py-3 rounded-2xl shadow-xs">
-                <div className="w-9 h-9 bg-emerald-100/80 rounded-xl flex items-center justify-center text-emerald-800 shrink-0">
-                  <Zap size={18} />
+            {/* BENEFIT CARDS */}
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-300 hover:shadow-md">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#A87500] transition-colors group-hover:bg-[#F4B817]">
+                  <Zap size={23} />
                 </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900">
-                  Proses Kilat 1-3 Hari
+
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#092D4B]">
+                    Proses Mudah
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Lebih praktis dan efisien
+                  </p>
                 </div>
               </div>
-              <div className="flex items-center justify-center sm:justify-start gap-3 bg-white border border-slate-200 px-4 py-3 rounded-2xl shadow-xs">
-                <div className="w-9 h-9 bg-emerald-100/80 rounded-xl flex items-center justify-center text-emerald-800 shrink-0">
-                  <ShieldCheck size={18} />
+
+              <div className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-300 hover:shadow-md">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#A87500] transition-colors group-hover:bg-[#F4B817]">
+                  <ShieldCheck size={23} />
                 </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-900">
-                  Terjamin Legal & Resmi
+
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#092D4B]">
+                    Aman &amp; Terpercaya
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Pelayanan transparan
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* HIGHLIGHT SIDE */}
-          <div className="relative mt-4 lg:mt-0">
-            <div className="absolute inset-0 bg-linear-to-br from-emerald-400 to-teal-500 rounded-2xl sm:rounded-[2.5rem] transform rotate-2 sm:rotate-3 scale-[1.02] opacity-20 blur-lg -z-10"></div>
+          {/* RIGHT CONTENT */}
+          <div className="relative">
+            <div className="absolute -inset-3 rotate-2 rounded-[2rem] bg-[#F4B817]/20" />
 
-            <div className="bg-white rounded-2xl sm:rounded-[2.5rem] border border-slate-200/80 shadow-xl shadow-slate-200/50 p-5 sm:p-8 md:p-10 relative z-10 space-y-4 sm:space-y-5">
-              <div className="border-b border-slate-100 pb-4 mb-4">
-                <h3 className="text-lg sm:text-2xl font-bold text-slate-800">
-                  Kenapa Memilih Kami?
+            <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl sm:p-8 lg:p-9">
+
+              {/* CARD HEADER */}
+              <div className="mb-7 border-b border-slate-100 pb-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#A87500]">
+                    Keunggulan Kami
+                  </span>
+
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#092D4B] text-[#F4B817]">
+                    <ShieldCheck size={21} />
+                  </div>
+                </div>
+
+                <h3 className="mt-4 text-xl font-black text-[#092D4B] sm:text-2xl">
+                  Kenapa Memilih BANTU URUSIN?
                 </h3>
-                <p className="text-slate-500 text-xs sm:text-sm mt-1">
-                  Standar keunggulan yang kami berikan kepada setiap pelanggan.
+
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                  Pelayanan yang mengutamakan kenyamanan dan
+                  kepercayaan pelanggan.
                 </p>
               </div>
 
-              {[
-                "Melayani perorangan maupun armada perusahaan",
-                "Biaya transparan tanpa pungutan tersembunyi",
-                "Proses 100% legal dan terverifikasi di Samsat",
-                "Layanan antar-jemput berkas via ekspedisi aman",
-                "Tracking status berkas secara realtime",
-              ].map((item, index) => (
-                <div key={index} className="flex items-start gap-3 group">
-                  <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors shrink-0 shadow-xs border border-emerald-100 mt-0.5">
-                    <CheckCircle2 size={16} />
+              {/* ADVANTAGES LIST */}
+              <div className="space-y-3">
+                {advantages.map((item, index) => (
+                  <div
+                    key={index}
+                    className="group flex items-center gap-4 rounded-xl border border-transparent p-3 transition-all hover:border-amber-100 hover:bg-amber-50/70"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-[#A87500] transition-colors group-hover:bg-[#F4B817] group-hover:text-[#092D4B]">
+                      <CheckCircle2 size={20} />
+                    </div>
+
+                    <p className="flex-1 text-sm font-semibold leading-relaxed text-slate-700">
+                      {item}
+                    </p>
+
+                    <ArrowUpRight
+                      size={17}
+                      className="shrink-0 text-slate-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#A87500]"
+                    />
                   </div>
-                  <p className="text-slate-700 text-xs sm:text-sm font-medium leading-relaxed pt-0.5">
-                    {item}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
+
+              {/* CARD FOOTER */}
+              <div className="mt-7 rounded-xl bg-[#092D4B] p-4">
+                <p className="text-sm font-bold text-white">
+                  BANTU URUSIN
+                </p>
+                <p className="mt-1 text-xs text-blue-100">
+                  Biro Jasa Kendaraanmu
+                </p>
+              </div>
+
             </div>
           </div>
+
         </div>
       </div>
     </section>

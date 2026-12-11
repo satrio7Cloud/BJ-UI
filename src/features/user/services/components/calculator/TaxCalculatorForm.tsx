@@ -1,3 +1,4 @@
+
 import { Calculator, Car, FileText, HelpCircle } from "lucide-react";
 import React from "react";
 import type { ApiService } from "../../../../../api/services";
@@ -42,33 +43,43 @@ export default function TaxCalculatorForm({
 }: Props) {
   const selectedService = services.find((s) => s.id === formData.serviceId);
 
+  const inputClass =
+    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15";
+
+  const labelClass =
+    "mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#092D4B]";
+
   return (
-    <div className="lg:col-span-7 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-xl shadow-slate-200/50 relative">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4 sm:pb-5 mb-5 sm:mb-6">
+    <div className="relative rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:rounded-3xl sm:p-8">
+
+      {/* Form Header */}
+      <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
-            <FileText className="w-5 h-5" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF5D8] text-[#092D4B]">
+            <FileText className="h-5 w-5" />
           </div>
+
           <div>
-            <h3 className="font-bold text-slate-800 text-base sm:text-lg">
+            <h3 className="text-base font-extrabold text-[#092D4B] sm:text-lg">
               Estimasi Pajak Kendaraan
             </h3>
-            <p className="text-[11px] sm:text-xs text-slate-500">
+            <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
               Masukkan nilai sesuai lembar pajak STNK Anda
             </p>
           </div>
         </div>
-        <span className="hidden sm:inline-flex text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+
+        <span className="hidden rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-3 py-1.5 text-xs font-bold text-[#092D4B] sm:inline-flex">
           Estimasi Biaya
         </span>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-5">
-        {/* Jenis Kendaraan Toggle */}
+      <form onSubmit={onSubmit} className="space-y-6">
+
+        {/* Jenis Kendaraan */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-            Jenis Kendaraan
-          </label>
+          <label className={labelClass}>Jenis Kendaraan</label>
+
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
@@ -79,15 +90,16 @@ export default function TaxCalculatorForm({
                   serviceId: "",
                 }))
               }
-              className={`py-3 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-4 text-sm font-bold transition-all duration-200 sm:rounded-2xl ${
                 formData.jenisKendaraan === "motor"
-                  ? "bg-emerald-900 text-white border-emerald-900 shadow-md shadow-emerald-900/20"
-                  : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                  ? "border-[#092D4B] bg-[#092D4B] text-white shadow-lg shadow-[#092D4B]/15"
+                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5]"
               }`}
             >
-              <Car className="w-4 h-4" />
+              <Car className="h-4 w-4" />
               Sepeda Motor
             </button>
+
             <button
               type="button"
               onClick={() =>
@@ -97,35 +109,35 @@ export default function TaxCalculatorForm({
                   serviceId: "",
                 }))
               }
-              className={`py-3 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-4 text-sm font-bold transition-all duration-200 sm:rounded-2xl ${
                 formData.jenisKendaraan === "mobil"
-                  ? "bg-emerald-900 text-white border-emerald-900 shadow-md shadow-emerald-900/20"
-                  : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                  ? "border-[#092D4B] bg-[#092D4B] text-white shadow-lg shadow-[#092D4B]/15"
+                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5]"
               }`}
             >
-              <Car className="w-4 h-4" />
+              <Car className="h-4 w-4" />
               Mobil / Roda 4
             </button>
           </div>
         </div>
 
-        {/* Tipe Layanan Dinamis */}
+        {/* Tipe Layanan */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-            Tipe Pengurusan Pajak
-          </label>
+          <label className={labelClass}>Tipe Pengurusan Pajak</label>
+
           {loadingServices ? (
-            <div className="grid grid-cols-2 gap-2 animate-pulse">
-              <div className="h-10 bg-slate-200 rounded-xl"></div>
-              <div className="h-10 bg-slate-200 rounded-xl"></div>
-              <div className="h-10 bg-slate-200 rounded-xl"></div>
-              <div className="h-10 bg-slate-200 rounded-xl"></div>
+            <div className="grid animate-pulse grid-cols-2 gap-2">
+              <div className="h-12 rounded-xl bg-slate-200" />
+              <div className="h-12 rounded-xl bg-slate-200" />
+              <div className="h-12 rounded-xl bg-slate-200" />
+              <div className="h-12 rounded-xl bg-slate-200" />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {services
                 .filter((s) => {
                   const name = s.service_name.toLowerCase();
+
                   if (formData.jenisKendaraan === "mobil") {
                     return !name.includes("motor");
                   } else {
@@ -144,12 +156,15 @@ export default function TaxCalculatorForm({
                       key={s.id}
                       type="button"
                       onClick={() =>
-                        setFormData((prev) => ({ ...prev, serviceId: s.id }))
+                        setFormData((prev) => ({
+                          ...prev,
+                          serviceId: s.id,
+                        }))
                       }
-                      className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border text-left flex items-center min-h-11 leading-tight ${
+                      className={`flex min-h-12 cursor-pointer items-center rounded-xl border px-3 py-3 text-left text-xs font-bold leading-tight transition-all duration-200 ${
                         formData.serviceId === s.id
-                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                          ? "border-[#092D4B] bg-[#092D4B] text-white shadow-md shadow-[#092D4B]/10"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5] hover:text-[#092D4B]"
                       }`}
                     >
                       {cleanLabel}
@@ -160,27 +175,31 @@ export default function TaxCalculatorForm({
           )}
         </div>
 
-        {/* Info Box untuk Balik Nama / Mutasi */}
+        {/* Persyaratan Dokumen */}
         <DocumentRequirementBox selectedService={selectedService} />
 
-        {/* Main Input: Harga Pajak Tahunan STNK */}
-        <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <label className="block text-xs font-bold text-amber-900 uppercase tracking-wide">
+        {/* Harga Pajak STNK */}
+        <div className="space-y-3 rounded-2xl border border-[#F4B817]/40 bg-[#FFFDF5] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-extrabold uppercase tracking-wide text-[#092D4B]">
               Harga Pajak Tahunan di STNK (PKB Pokok) *
             </label>
-            <div className="group relative cursor-pointer">
-              <HelpCircle className="w-4 h-4 text-amber-600" />
-              <div className="absolute bottom-full right-0 mb-2 w-64 p-3 bg-slate-900 text-white text-xs rounded-xl shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
+
+            <div className="group relative shrink-0 cursor-pointer">
+              <HelpCircle className="h-4 w-4 text-[#B88700]" />
+
+              <div className="pointer-events-none absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl bg-[#092D4B] p-3 text-xs text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
                 Lihat di lembar Pajak STNK pada kolom <b>PKB Pokok</b> (biasanya
                 di sisi kanan atas lembar STNK).
               </div>
             </div>
           </div>
+
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-4 flex items-center font-bold text-slate-500 text-sm">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-extrabold text-[#092D4B]">
               Rp
             </span>
+
             <input
               type="text"
               placeholder="Contoh: 350.000"
@@ -190,19 +209,22 @@ export default function TaxCalculatorForm({
                 const formatted = raw
                   ? parseInt(raw, 10).toLocaleString("id-ID")
                   : "";
-                setFormData((prev) => ({ ...prev, pajakStnk: formatted }));
+
+                setFormData((prev) => ({
+                  ...prev,
+                  pajakStnk: formatted,
+                }));
               }}
-              className="w-full pl-12 pr-4 py-3 bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-slate-900 font-extrabold text-lg"
+              className="w-full rounded-xl border border-[#F4B817]/60 bg-white py-4 pl-12 pr-4 text-lg font-extrabold text-[#092D4B] outline-none transition-all placeholder:text-slate-400 focus:border-[#D9A400] focus:ring-4 focus:ring-[#F4B817]/15"
             />
           </div>
         </div>
 
-        {/* Grid 3 Columns: Nopol (span 2) & Tahun (span 1) */}
-        <div className="grid sm:grid-cols-3 gap-4">
+        {/* Nomor Polisi dan Tahun Kendaraan */}
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Nomor Polisi (Nopol) *
-            </label>
+            <label className={labelClass}>Nomor Polisi (Nopol) *</label>
+
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -213,8 +235,10 @@ export default function TaxCalculatorForm({
                   const val = e.target.value
                     .replace(/[^A-Za-z]/g, "")
                     .toUpperCase();
+
                   const newParts = { ...nopolParts, p1: val };
                   setNopolParts(newParts);
+
                   setFormData((prev) => ({
                     ...prev,
                     nopol: `${newParts.p1} ${newParts.p2} ${newParts.p3}`
@@ -222,9 +246,11 @@ export default function TaxCalculatorForm({
                       .replace(/\s+/g, " "),
                   }));
                 }}
-                className="w-16 px-2 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none text-slate-900 font-bold uppercase text-center text-sm"
+                className="w-14 rounded-xl border border-slate-200 bg-slate-50 px-2 py-3 text-center text-sm font-bold uppercase text-slate-800 outline-none transition-all focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15 sm:w-16"
               />
-              <span className="text-slate-400 font-bold">-</span>
+
+              <span className="font-bold text-slate-300">-</span>
+
               <input
                 type="text"
                 placeholder="1234"
@@ -234,6 +260,7 @@ export default function TaxCalculatorForm({
                   const val = e.target.value.replace(/[^0-9]/g, "");
                   const newParts = { ...nopolParts, p2: val };
                   setNopolParts(newParts);
+
                   setFormData((prev) => ({
                     ...prev,
                     nopol: `${newParts.p1} ${newParts.p2} ${newParts.p3}`
@@ -241,9 +268,11 @@ export default function TaxCalculatorForm({
                       .replace(/\s+/g, " "),
                   }));
                 }}
-                className="flex-1 px-2 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none text-slate-900 font-bold uppercase text-center text-sm tracking-widest"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-3 text-center text-sm font-bold uppercase tracking-widest text-slate-800 outline-none transition-all focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15"
               />
-              <span className="text-slate-400 font-bold">-</span>
+
+              <span className="font-bold text-slate-300">-</span>
+
               <input
                 type="text"
                 placeholder="ABC"
@@ -253,8 +282,10 @@ export default function TaxCalculatorForm({
                   const val = e.target.value
                     .replace(/[^A-Za-z]/g, "")
                     .toUpperCase();
+
                   const newParts = { ...nopolParts, p3: val };
                   setNopolParts(newParts);
+
                   setFormData((prev) => ({
                     ...prev,
                     nopol: `${newParts.p1} ${newParts.p2} ${newParts.p3}`
@@ -262,14 +293,14 @@ export default function TaxCalculatorForm({
                       .replace(/\s+/g, " "),
                   }));
                 }}
-                className="w-20 px-2 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none text-slate-900 font-bold uppercase text-center text-sm"
+                className="w-16 rounded-xl border border-slate-200 bg-slate-50 px-2 py-3 text-center text-sm font-bold uppercase text-slate-800 outline-none transition-all focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15 sm:w-20"
               />
             </div>
           </div>
+
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Tahun Kendaraan *
-            </label>
+            <label className={labelClass}>Tahun Kendaraan *</label>
+
             <select
               value={formData.tahunKendaraan}
               onChange={(e) =>
@@ -278,11 +309,12 @@ export default function TaxCalculatorForm({
                   tahunKendaraan: e.target.value,
                 }))
               }
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none text-slate-900 font-semibold text-sm cursor-pointer"
+              className={`${inputClass} cursor-pointer`}
             >
               <option value="" disabled>
                 Pilih Tahun
               </option>
+
               {Array.from(
                 { length: new Date().getFullYear() - 1989 },
                 (_, i) => new Date().getFullYear() - i,
@@ -295,12 +327,11 @@ export default function TaxCalculatorForm({
           </div>
         </div>
 
-        {/* Validasi Tambahan: NIK */}
-        <div className="pt-2 border-t border-slate-100 space-y-4">
+        {/* NIK */}
+        <div className="space-y-4 border-t border-slate-100 pt-5">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-              NIK / Nomor KTP Pemilik *
-            </label>
+            <label className={labelClass}>NIK / Nomor KTP Pemilik *</label>
+
             <input
               type="text"
               maxLength={16}
@@ -308,21 +339,30 @@ export default function TaxCalculatorForm({
               value={formData.nik}
               onChange={(e) => {
                 const val = e.target.value.replace(/\D/g, "").slice(0, 16);
-                setFormData((prev) => ({ ...prev, nik: val }));
+
+                setFormData((prev) => ({
+                  ...prev,
+                  nik: val,
+                }));
               }}
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none text-slate-900 text-sm font-mono"
+              className={`${inputClass} font-mono`}
             />
+
+            <p className="mt-2 text-[11px] text-slate-400">
+              Masukkan 16 digit NIK sesuai KTP pemilik kendaraan.
+            </p>
           </div>
         </div>
 
+        {/* Submit */}
         <Button
           type="submit"
           variant="primary"
           size="full"
           isLoading={isCalculating}
-          className="bg-emerald-900 hover:bg-emerald-800 text-lg mt-4 cursor-pointer"
+          className="mt-4 cursor-pointer bg-[#092D4B] text-base font-bold text-white shadow-lg shadow-[#092D4B]/20 transition-all hover:bg-[#12466D] active:scale-[0.99]"
         >
-          <Calculator className="w-5 h-5" />
+          <Calculator className="h-5 w-5" />
           Hitung Estimasi Biaya Pajak
         </Button>
       </form>

@@ -1,4 +1,11 @@
-import { AlertCircle, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Sparkles,
+  Receipt,
+} from "lucide-react";
 import Button from "../../../../../shared/components/Button";
 import type { CalculatorFormData } from "./TaxCalculatorForm";
 
@@ -25,111 +32,165 @@ export default function TaxEstimateResult({
 }: Props) {
   return (
     <div className="lg:col-span-5">
-      <div className="bg-slate-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-white shadow-2xl sticky top-24 border border-slate-800">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4 sm:pb-5 mb-5 sm:mb-6">
-          <h3 className="text-lg sm:text-xl font-extrabold flex items-center gap-2">
-            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
-            Hasil Estimasi Biaya
-          </h3>
-          <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+      <div className="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 text-slate-800 shadow-xl shadow-[#092D4B]/5 sm:rounded-3xl sm:p-7">
+
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF5D8] text-[#092D4B]">
+              <Sparkles className="h-5 w-5" />
+            </div>
+
+            <div>
+              <h3 className="text-lg font-extrabold text-[#092D4B] sm:text-xl">
+                Hasil Estimasi Biaya
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Rincian biaya kendaraan Anda
+              </p>
+            </div>
+          </div>
+
+          <span className="rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#092D4B]">
             Transparan
           </span>
         </div>
 
         {calculatedResult ? (
           <div className="space-y-6">
-            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 flex items-start gap-3 text-emerald-300 text-xs leading-relaxed">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+
+            {/* Validation */}
+            <div className="flex items-start gap-3 rounded-2xl border border-[#F4B817]/40 bg-[#FFFDF5] p-4 text-xs leading-relaxed">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#B88700]" />
+
               <div>
-                <p className="font-bold text-sm text-emerald-200">
+                <p className="text-sm font-extrabold text-[#092D4B]">
                   Validasi Data Berhasil!
                 </p>
-                <p className="mt-0.5 text-slate-300">
-                  Plat: <b>{formData.nopol}</b> | NIK: <b>{formData.nik}</b>
+
+                <p className="mt-1 text-slate-600">
+                  Plat: <b className="text-[#092D4B]">{formData.nopol}</b>
+                  {" | "}
+                  NIK: <b className="text-[#092D4B]">{formData.nik}</b>
                 </p>
               </div>
             </div>
 
-            {/* Breakdown List */}
-            <div className="space-y-3 border-b border-slate-800 pb-5 text-sm">
-              <div className="flex justify-between items-center text-slate-300">
-                <span>PKB (Pajak Pokok STNK)</span>
-                <span className="font-bold text-white">
-                  Rp {calculatedResult.pkb.toLocaleString("id-ID")}
-                </span>
+            {/* Breakdown */}
+            <div>
+              <div className="mb-4 flex items-center gap-2">
+                <Receipt className="h-4 w-4 text-[#B88700]" />
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#092D4B]">
+                  Rincian Biaya
+                </h4>
               </div>
 
-              <div className="flex justify-between items-center text-slate-300">
-                <div className="flex items-center gap-1.5">
-                  <span>SWDKLLJ</span>
-                  <span className="text-[10px] bg-slate-800 px-1.5 py-0.5 rounded text-slate-400">
-                    {formData.jenisKendaraan === "motor" ? "Motor" : "Mobil"}
+              <div className="space-y-4 border-b border-slate-100 pb-5 text-sm">
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500">
+                    PKB (Pajak Pokok STNK)
+                  </span>
+                  <span className="font-bold text-[#092D4B]">
+                    Rp {calculatedResult.pkb.toLocaleString("id-ID")}
                   </span>
                 </div>
-                <span className="font-bold text-white">
-                  Rp {calculatedResult.swdkllj.toLocaleString("id-ID")}
-                </span>
+
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-slate-500">SWDKLLJ</span>
+                    <span className="rounded-md bg-[#FFF5D8] px-2 py-0.5 text-[10px] font-bold text-[#092D4B]">
+                      {formData.jenisKendaraan === "motor" ? "Motor" : "Mobil"}
+                    </span>
+                  </div>
+
+                  <span className="font-bold text-[#092D4B]">
+                    Rp {calculatedResult.swdkllj.toLocaleString("id-ID")}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500">Biaya Jasa</span>
+                  <span className="font-bold text-[#092D4B]">
+                    Rp {calculatedResult.biayaJasa.toLocaleString("id-ID")}
+                  </span>
+                </div>
+
+                {calculatedResult.adminFee > 0 && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Biaya Admin</span>
+                    <span className="font-bold text-[#092D4B]">
+                      Rp {calculatedResult.adminFee.toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                )}
+
+                {calculatedResult.physicalCheckFee > 0 && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Biaya Cek Fisik</span>
+                    <span className="font-bold text-[#092D4B]">
+                      Rp {calculatedResult.physicalCheckFee.toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                )}
               </div>
-
-              <div className="flex justify-between items-center text-slate-300">
-                <span>Biaya Jasa</span>
-                <span className="font-bold text-white">
-                  Rp {calculatedResult.biayaJasa.toLocaleString("id-ID")}
-                </span>
-              </div>
-
-              {calculatedResult.adminFee > 0 && (
-                <div className="flex justify-between items-center text-slate-300">
-                  <span>Biaya Admin</span>
-                  <span className="font-bold text-white">
-                    Rp {calculatedResult.adminFee.toLocaleString("id-ID")}
-                  </span>
-                </div>
-              )}
-
-              {calculatedResult.physicalCheckFee > 0 && (
-                <div className="flex justify-between items-center text-slate-300">
-                  <span>Biaya Cek Fisik</span>
-                  <span className="font-bold text-white">
-                    Rp {calculatedResult.physicalCheckFee.toLocaleString("id-ID")}
-                  </span>
-                </div>
-              )}
             </div>
 
-            {/* Total Highlight */}
-            <div className="pt-2">
-              <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            {/* Total */}
+            <div className="rounded-2xl border border-[#F4B817]/40 bg-[#FFFDF5] p-5">
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">
                 Total Estimasi Keseluruhan
               </p>
-              <p className="text-4xl font-extrabold text-emerald-400 tracking-tight">
+
+              <p className="text-3xl font-extrabold leading-tight tracking-tight text-[#092D4B] sm:text-4xl">
                 Rp {calculatedResult.totalEstimasi.toLocaleString("id-ID")}
               </p>
-              <p className="text-[11px] text-slate-400 mt-2">
-                * Estimasi dapat menyesuaikan jika ada denda keterlambatan pajak dari Samsat.
+
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#F4B817]/20">
+                <div className="h-full w-full rounded-full bg-[#F4B817]" />
+              </div>
+
+              <p className="mt-3 text-[11px] leading-5 text-slate-500">
+                * Estimasi dapat menyesuaikan jika ada denda keterlambatan
+                pajak dari Samsat.
               </p>
             </div>
 
+            {/* Checkout Button */}
             <Button
               variant="secondary"
               size="full"
               onClick={onProceedToCheckout}
-              className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20 text-lg cursor-pointer"
+              className="cursor-pointer bg-[#092D4B] text-base font-bold text-white shadow-lg shadow-[#092D4B]/15 transition-all hover:bg-[#12466D] active:scale-[0.99]"
             >
               <span>Lanjutkan Pemesanan Layanan</span>
-              <ArrowRight className="w-5 h-5" />
+              <ArrowRight className="h-5 w-5" />
             </Button>
+
+            <p className="text-center text-[11px] leading-5 text-slate-400">
+              Pastikan rincian biaya sudah sesuai sebelum melanjutkan pemesanan.
+            </p>
           </div>
         ) : (
-          <div className="py-12 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-slate-800 text-slate-500 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-8 h-8" />
+          /* Empty State */
+          <div className="flex min-h-[300px] flex-col items-center justify-center space-y-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-12 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF5D8] text-[#092D4B]">
+              <AlertCircle className="h-8 w-8" />
             </div>
+
             <div>
-              <h4 className="font-bold text-slate-300">Belum Ada Kalkulasi</h4>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
-                Isi form harga pajak STNK, Nopol, Tahun, dan NIK di sebelah kiri untuk melihat rincian biaya.
+              <h4 className="font-extrabold text-[#092D4B]">
+                Belum Ada Kalkulasi
+              </h4>
+
+              <p className="mx-auto mt-2 max-w-xs text-xs leading-6 text-slate-500">
+                Isi form harga pajak STNK, Nopol, Tahun, dan NIK di sebelah
+                kiri untuk melihat rincian biaya.
               </p>
+            </div>
+
+            <div className="rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-4 py-2 text-[11px] font-bold text-[#092D4B]">
+              Menunggu data kendaraan
             </div>
           </div>
         )}
@@ -137,4 +198,3 @@ export default function TaxEstimateResult({
     </div>
   );
 }
-
