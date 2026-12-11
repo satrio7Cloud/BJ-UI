@@ -1,14 +1,7 @@
-
 import { useEffect, useState } from "react";
-import {
-  Star,
-  Quote,
-  ChevronLeft,
-  ChevronRight,
-  MessageCircle,
-} from "lucide-react";
+import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
 
-const testimonials = [
+export const testimonials = [
   {
     name: "Budi Santoso",
     service: "Perpanjangan STNK",
@@ -57,6 +50,7 @@ export default function Testimonials() {
   const [itemsPerSlide, setItemsPerSlide] = useState(3);
   const [currentSlide, setCurrentSlide] = useState(0);
 
+  // Responsive items per slide
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -70,25 +64,22 @@ export default function Testimonials() {
 
     handleResize();
     window.addEventListener("resize", handleResize);
-
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const totalSlides = Math.ceil(testimonials.length / itemsPerSlide);
 
   useEffect(() => {
+    // Reset slide index jika totalSlides berubah saat resize
     if (currentSlide >= totalSlides) {
       setCurrentSlide(0);
     }
   }, [totalSlides, currentSlide]);
 
   useEffect(() => {
-    if (totalSlides <= 1) return;
-
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % totalSlides);
     }, 5000);
-
     return () => clearInterval(interval);
   }, [totalSlides]);
 
@@ -103,38 +94,26 @@ export default function Testimonials() {
   return (
     <section
       id="testimoni"
-      className="relative isolate overflow-hidden bg-[#F7FAFC] px-4 py-16 sm:py-20 lg:py-24"
+      className="py-12 sm:py-20 lg:py-24 px-4 overflow-hidden relative bg-transparent"
     >
-      {/* BACKGROUND DECORATION */}
-      <div className="pointer-events-none absolute -left-40 top-20 -z-10 h-80 w-80 rounded-full bg-[#F4B817]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-[#092D4B]/5 blur-3xl" />
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-
-        {/* SECTION HEADER */}
-        <div className="mb-10 text-center sm:mb-14">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#946600]">
-            <MessageCircle size={16} />
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Heading */}
+        <div className="text-center mb-10 sm:mb-16">
+          <div className="inline-flex items-center justify-center px-3.5 py-1.5 mb-3 rounded-full bg-emerald-100/80 text-emerald-800 font-bold text-xs uppercase tracking-wide border border-emerald-200">
             Testimoni Pelanggan
           </div>
-
-          <h2 className="text-3xl font-black leading-tight tracking-tight text-[#092D4B] sm:text-4xl md:text-5xl">
-            Dipercaya oleh
-            <span className="block text-[#D99B00]">
-              Pelanggan Kami
-            </span>
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+            Dipercaya oleh{" "}
+            <span className="text-emerald-700">Ribuan Klien</span>
           </h2>
-
-          <div className="mx-auto mt-5 h-1.5 w-20 rounded-full bg-[#F4B817]" />
-
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-            Pengalaman dari pelanggan yang telah merasakan kemudahan
-            layanan pengurusan dokumen kendaraan bersama BANTU URUSIN.
+          <p className="mt-3 text-slate-500 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto leading-relaxed">
+            Pengalaman nyata dari mereka yang telah merasakan kemudahan layanan
+            pengurusan dokumen kendaraan bersama kami.
           </p>
         </div>
 
-        {/* TESTIMONIAL CAROUSEL */}
-        <div className="relative overflow-hidden px-1 sm:px-3">
+        {/* Carousel Container */}
+        <div className="relative overflow-hidden px-1 sm:px-4">
           <div
             className="flex transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
             style={{
@@ -144,121 +123,98 @@ export default function Testimonials() {
             {Array.from({ length: totalSlides }).map((_, slideIndex) => (
               <div
                 key={slideIndex}
-                className="grid min-w-full grid-cols-1 gap-5 px-1 md:grid-cols-2 lg:grid-cols-3 lg:gap-7"
+                className="min-w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 px-1"
               >
                 {testimonials
                   .slice(
                     slideIndex * itemsPerSlide,
-                    slideIndex * itemsPerSlide + itemsPerSlide
+                    slideIndex * itemsPerSlide + itemsPerSlide,
                   )
                   .map((item, index) => (
                     <div
-                      key={`${slideIndex}-${index}`}
-                      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl hover:shadow-blue-950/5 sm:rounded-3xl sm:p-8"
+                      key={index}
+                      className="group bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-emerald-900/10 transition-all duration-300 relative overflow-hidden flex flex-col justify-between h-full"
                     >
-                      {/* DECORATIVE QUOTE */}
-                      <Quote
-                        size={48}
-                        className="pointer-events-none absolute right-5 top-5 -rotate-12 text-[#092D4B]/5 transition-colors group-hover:text-[#F4B817]/25"
-                      />
+                      <Quote className="absolute top-5 right-5 w-10 h-10 sm:w-12 sm:h-12 text-slate-100 group-hover:text-emerald-50 transition-colors -rotate-12 pointer-events-none" />
 
-                      <div className="relative z-10">
-                        {/* RATING */}
-                        <div className="mb-5 flex items-center gap-1">
+                      {/* Rating */}
+                      <div>
+                        <div className="flex items-center gap-1 mb-4 sm:mb-6 relative z-10">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star
                               key={i}
-                              size={17}
+                              size={16}
                               className={
                                 i < item.rating
-                                  ? "fill-[#F4B817] text-[#F4B817]"
+                                  ? "text-amber-400 fill-amber-400"
                                   : "text-slate-300"
                               }
                             />
                           ))}
-
-                          <span className="ml-2 text-xs font-bold text-slate-500">
-                            {item.rating}.0 / 5.0
-                          </span>
                         </div>
 
-                        {/* MESSAGE */}
-                        <p className="mb-7 text-sm leading-7 text-slate-600 sm:text-base">
+                        {/* Message */}
+                        <p className="text-slate-700 text-sm sm:text-base leading-relaxed mb-6 relative z-10 italic">
                           "{item.message}"
                         </p>
                       </div>
 
-                      {/* CUSTOMER INFORMATION */}
-                      <div className="relative z-10 flex items-center gap-3 border-t border-slate-100 pt-5">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#092D4B] text-lg font-extrabold text-[#F4B817] shadow-md">
+                      {/* User Info */}
+                      <div className="flex items-center gap-3 sm:gap-4 relative z-10 border-t border-slate-100 pt-4 sm:pt-5">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-linear-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-md shrink-0">
                           {item.name.charAt(0)}
                         </div>
-
                         <div className="min-w-0">
-                          <h4 className="truncate text-sm font-extrabold text-[#092D4B] sm:text-base">
+                          <h4 className="font-bold text-slate-900 text-sm sm:text-base truncate">
                             {item.name}
                           </h4>
-
-                          <p className="mt-1 truncate text-[11px] font-bold uppercase tracking-wider text-[#A87500] sm:text-xs">
+                          <p className="text-[11px] sm:text-xs font-semibold text-emerald-700 uppercase tracking-wider mt-0.5 truncate">
                             {item.service}
                           </p>
                         </div>
-
-                        <div className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[#A87500]">
-                          <MessageCircle size={17} />
-                        </div>
                       </div>
-
-                      {/* BOTTOM ACCENT */}
-                      <div className="absolute bottom-0 left-0 h-1 w-0 bg-[#F4B817] transition-all duration-300 group-hover:w-full" />
                     </div>
                   ))}
               </div>
             ))}
           </div>
 
-          {/* CAROUSEL CONTROLS */}
-          <div className="relative z-10 mt-9 flex items-center justify-between px-2 sm:mt-12 sm:justify-center sm:gap-8">
+          {/* Navigation Controls: Dots & Arrows */}
+          <div className="flex justify-between sm:justify-center items-center gap-3 mt-8 sm:mt-12 relative z-10 px-2">
             <button
               onClick={handlePrev}
-              disabled={totalSlides <= 1}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#092D4B] shadow-sm transition-all hover:border-[#092D4B] hover:bg-[#092D4B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition-colors shadow-xs"
               aria-label="Previous slide"
             >
-              <ChevronLeft size={21} />
+              <ChevronLeft size={18} />
             </button>
 
-            {/* PAGINATION */}
+            {/* Pagination Indicators */}
             <div className="flex items-center gap-2">
               {Array.from({ length: totalSlides }).map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrentSlide(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
+                  className={`transition-all duration-300 rounded-full cursor-pointer ${
                     currentSlide === idx
-                      ? "w-8 bg-[#092D4B]"
-                      : "w-2 bg-slate-300 hover:bg-[#F4B817]"
+                      ? "w-7 h-2 bg-emerald-700"
+                      : "w-2 h-2 bg-slate-300 hover:bg-emerald-300"
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
-                  aria-current={currentSlide === idx ? "true" : undefined}
                 />
               ))}
             </div>
 
             <button
               onClick={handleNext}
-              disabled={totalSlides <= 1}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#092D4B] shadow-sm transition-all hover:border-[#092D4B] hover:bg-[#092D4B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition-colors shadow-xs"
               aria-label="Next slide"
             >
-              <ChevronRight size={21} />
+              <ChevronRight size={18} />
             </button>
           </div>
         </div>
       </div>
-
-      {/* BOTTOM ACCENT */}
-      <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#092D4B] via-[#F4B817] to-[#092D4B]" />
     </section>
   );
 }

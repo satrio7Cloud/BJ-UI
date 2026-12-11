@@ -1,220 +1,133 @@
-
-import {
-  Menu,
-  Phone,
-  ChevronDown,
-  X,
-  ShieldCheck,
-} from "lucide-react";
+import { Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 export default function Header() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const location = useLocation();
+    const [open, setOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const location = useLocation();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+    useEffect(() => {
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 20);
+        };
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    const menu = [
+        { label: "Layanan", href: "#layanan" },
+        { label: "Mengapa Kami", href: "#keunggulan" },
+        { label: "Proses", href: "#proses" },
+        { label: "Testimoni", href: "#testimoni" },
+    ];
+
+    const getHref = (href: string) => {
+        if (href.startsWith("#")) {
+            return location.pathname === "/" ? href : `/${href}`;
+        }
+        return href;
     };
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [location.pathname]);
-
-  const menu = [
-    { label: "Beranda", href: "/" },
-    { label: "Layanan", href: "#layanan", dropdown: true },
-    { label: "Cek Pajak", href: "#cek-pajak" },
-    { label: "Estimasi Biaya", href: "#cek-pajak" },
-    { label: "Testimoni", href: "#testimoni" },
-    { label: "Tentang Kami", href: "#tentang-kami" },
-  ];
-
-  const getHref = (href: string) =>
-    href.startsWith("#")
-      ? location.pathname === "/"
-        ? href
-        : `/${href}`
-      : href;
-
-  const isActive = (href: string) => {
-    if (href === "/") return location.pathname === "/";
-    return location.hash === href;
-  };
-
-  return (
-    <header
-      className={`sticky top-0 z-50 w-full border-b transition-all duration-300 ${
-        scrolled
-          ? "border-slate-100 bg-white/95 shadow-lg shadow-[#092D4B]/10 backdrop-blur-xl"
-          : "border-slate-100 bg-white"
-      }`}
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-[72px] items-center justify-between gap-4 lg:h-[78px]">
-
-          {/* BRAND */}
-          <Link
-            to="/"
-            className="group flex shrink-0 items-center gap-3"
-            onClick={() => setOpen(false)}
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#092D4B] text-[#F4B817] shadow-md shadow-[#092D4B]/15 transition-all duration-300 group-hover:-rotate-3 group-hover:scale-105">
-              <ShieldCheck className="h-7 w-7" />
-            </div>
-
-            <div className="leading-tight">
-              <h1 className="text-[17px] font-black tracking-tight text-[#092D4B] sm:text-xl">
-                BANTU <span className="text-[#D9A400]">URUSIN</span>
-              </h1>
-              <p className="mt-1 text-[10px] font-semibold tracking-wide text-slate-500 sm:text-[11px]">
-                Biro Jasa Kendaraanmu
-              </p>
-            </div>
-          </Link>
-
-          {/* DESKTOP NAVIGATION */}
-          <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
-            {menu.map((item) => {
-              const active = isActive(item.href);
-
-              return item.href.startsWith("#") ? (
-                <a
-                  key={item.label}
-                  href={getHref(item.href)}
-                  className={`group relative inline-flex items-center gap-1.5 py-3 text-[13px] font-bold transition-colors xl:text-sm ${
-                    active
-                      ? "text-[#092D4B]"
-                      : "text-slate-600 hover:text-[#092D4B]"
-                  }`}
-                >
-                  {item.label}
-
-                  {item.dropdown && (
-                    <ChevronDown
-                      size={14}
-                      className="text-[#D99B00] transition-transform group-hover:rotate-180"
-                    />
-                  )}
-
-                  <span
-                    className={`absolute bottom-0 left-0 h-[3px] rounded-full bg-[#F4B817] transition-all duration-300 ${
-                      active ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                  />
-                </a>
-              ) : (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  className={`group relative py-3 text-[13px] font-bold transition-colors xl:text-sm ${
-                    active
-                      ? "text-[#092D4B]"
-                      : "text-slate-600 hover:text-[#092D4B]"
-                  }`}
-                >
-                  {item.label}
-
-                  <span
-                    className={`absolute bottom-0 left-0 h-[3px] rounded-full bg-[#F4B817] transition-all duration-300 ${
-                      active ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                  />
+    return (
+        <header className={`sticky top-0 z-50 transition-all duration-300 transform-gpu ${scrolled ? "bg-white/85 backdrop-blur-xl shadow-sm shadow-emerald-950/5 border-b border-slate-200/60" : "bg-white/60 backdrop-blur-md border-b border-emerald-900/5"}`}>
+            <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+                {/* Logo */}
+                <Link to="/" className="flex items-center gap-3 group">
+                    <div className="bg-emerald-900 p-2 rounded-xl text-white group-hover:scale-105 transition-transform">
+                        <ShieldCheck size={20} />
+                    </div>
+                    <div className="flex flex-col leading-tight">
+                        <span className="text-xl font-bold text-slate-800 tracking-tight">
+                            {/* Biro Jasa Prima */} X
+                        </span>
+                    </div>
                 </Link>
-              );
-            })}
-          </nav>
 
-          {/* CONTACT BUTTON */}
-          <a
-            href="#kontak"
-            className="hidden shrink-0 items-center justify-center gap-2 rounded-full bg-[#F4B817] px-5 py-3 text-[13px] font-extrabold text-[#092D4B] shadow-md shadow-[#F4B817]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E5A900] hover:shadow-lg xl:px-6 md:inline-flex"
-          >
-            <Phone size={16} />
-            Hubungi Kami
-          </a>
+                {/* Desktop Menu */}
+                <nav className="hidden md:flex items-center gap-8">
+                    {menu.map((item) => {
+                        const isHash = item.href.startsWith("#");
+                        const className = "text-sm font-medium text-slate-500 hover:text-emerald-800 transition-colors duration-200";
 
-          {/* MOBILE MENU BUTTON */}
-          <button
-            type="button"
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF5D8] text-[#092D4B] transition-all hover:bg-[#F4B817] lg:hidden"
-          >
-            {open ? <X size={23} /> : <Menu size={23} />}
-          </button>
-        </div>
-      </div>
+                        if (isHash) {
+                            return (
+                                <a key={item.label} href={getHref(item.href)} className={className}>
+                                    {item.label}
+                                </a>
+                            );
+                        }
+                        return (
+                            <Link key={item.label} to={item.href} className={className}>
+                                {item.label}
+                            </Link>
+                        );
+                    })}
+                </nav>
 
-      {/* MOBILE NAVIGATION */}
-      <div
-        className={`absolute left-0 right-0 top-full overflow-hidden border-t border-slate-100 bg-white shadow-xl transition-all duration-300 lg:hidden ${
-          open
-            ? "visible max-h-[520px] opacity-100"
-            : "invisible max-h-0 opacity-0"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
-          {menu.map((item) => {
-            const active = isActive(item.href);
+                {/* Desktop CTA */}
+                <a
+                    href="#kontak"
+                    className="hidden md:flex items-center gap-2 bg-transparent border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-5 py-2.5 rounded-full transition-all"
+                >
+                    <Phone className="w-4 h-4 text-emerald-800" />
+                    Hubungi Kami
+                </a>
 
-            return item.href.startsWith("#") ? (
-              <a
-                key={item.label}
-                href={getHref(item.href)}
-                onClick={() => setOpen(false)}
-                className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-bold transition-colors ${
-                  active
-                    ? "bg-[#FFF5D8] text-[#092D4B]"
-                    : "text-slate-700 hover:bg-[#FFF5D8] hover:text-[#092D4B]"
-                }`}
-              >
-                {item.label}
+                {/* Mobile Toggle */}
+                <button
+                    onClick={() => setOpen(!open)}
+                    className="md:hidden flex items-center justify-center p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors"
+                >
+                    {open ? <X size={24} /> : <Menu size={24} />}
+                </button>
+            </div>
 
-                {item.dropdown && (
-                  <ChevronDown size={16} className="text-[#D99B00]" />
-                )}
-              </a>
-            ) : (
-              <Link
-                key={item.label}
-                to={item.href}
-                onClick={() => setOpen(false)}
-                className={`rounded-xl px-4 py-3.5 text-sm font-bold transition-colors ${
-                  active
-                    ? "bg-[#FFF5D8] text-[#092D4B]"
-                    : "text-slate-700 hover:bg-[#FFF5D8] hover:text-[#092D4B]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+            {/* Mobile Menu */}
+            {open && (
+                <div className="md:hidden absolute top-full left-0 w-full px-4 pt-2 pb-6 bg-transparent">
+                    <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-100 p-3 flex flex-col gap-1">
+                        {menu.map((item) => {
+                            const isHash = item.href.startsWith("#");
+                            const className = "block text-slate-700 hover:text-emerald-800 hover:bg-emerald-50/80 font-semibold py-3 px-4 rounded-xl transition-all";
 
-          {/* MOBILE CONTACT */}
-          <a
-            href="#kontak"
-            onClick={() => setOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#F4B817] px-4 py-3.5 font-extrabold text-[#092D4B] transition-colors hover:bg-[#E5A900]"
-          >
-            <Phone size={17} />
-            Hubungi Kami
-          </a>
+                            if (isHash) {
+                                return (
+                                    <a
+                                        key={item.label}
+                                        href={getHref(item.href)}
+                                        onClick={() => setOpen(false)}
+                                        className={className}
+                                    >
+                                        {item.label}
+                                    </a>
+                                );
+                            }
+                            return (
+                                <Link
+                                    key={item.label}
+                                    to={item.href}
+                                    onClick={() => setOpen(false)}
+                                    className={className}
+                                >
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
 
-          <p className="mt-3 text-center text-[11px] font-medium text-slate-400">
-            BANTU URUSIN - Biro Jasa Kendaraanmu
-          </p>
-        </nav>
-      </div>
-    </header>
-  );
+                        <div className="pt-2 mt-2 border-t border-gray-100">
+                            <a
+                                href="#kontak"
+                                onClick={() => setOpen(false)}
+                                className="bg-emerald-900 text-white flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-bold hover:bg-emerald-800 transition-all shadow-md shadow-emerald-900/20"
+                            >
+                                <Phone className="w-5 h-5" />
+                                Hubungi Kami
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </header>
+    );
 }

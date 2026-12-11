@@ -1,4 +1,3 @@
-
 import {
   Car,
   CheckCircle2,
@@ -6,9 +5,6 @@ import {
   Phone,
   ShieldCheck,
   Upload,
-  CreditCard,
-  FileCheck,
-  Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -24,9 +20,9 @@ export default function CetakKtlSection() {
     phone_number: "",
     vehicle_type: "Motor",
     region: "Jakarta",
+
     fee: "",
   });
-
   const [buktiKtlFile, setBuktiKtlFile] = useState<File | null>(null);
 
   const handleChange = (
@@ -54,15 +50,12 @@ export default function CetakKtlSection() {
     }
 
     const feeNum = Number(formData.fee);
-
     if (feeNum <= 0) {
       toast.error("Biaya seikhlasnya harus lebih dari Rp 0");
       return;
     }
-
     try {
       setIsLoading(true);
-
       const payload = new FormData();
       payload.append("customer_name", formData.customer_name);
       payload.append("phone_number", formData.phone_number);
@@ -74,6 +67,7 @@ export default function CetakKtlSection() {
       const response = await createOrderKTL(payload);
 
       if (response.data.snap_token) {
+        // Jangan matikan loading dulu, tunggu sampai popup ditutup atau selesai
         (window as any).snap.pay(response.data.snap_token, {
           onSuccess: function (_result: any) {
             toast.success("Pembayaran berhasil! Sedang diproses oleh sistem.");
@@ -106,42 +100,25 @@ export default function CetakKtlSection() {
       toast.error(err.message || "Gagal membuat permintaan KTL");
       setIsLoading(false);
     }
+    // Catatan: Tidak menggunakan finally { setIsLoading(false) } karena
+    // kita ingin tombol tetap loading/disabled selama popup Midtrans terbuka.
   };
-
-  const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15";
-
-  const labelClass =
-    "mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#092D4B]";
 
   if (isSuccess) {
     return (
-      <section className="relative overflow-hidden bg-[#F7F9FC] px-4 py-20 sm:py-28">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
-
-        <div className="relative mx-auto max-w-2xl rounded-3xl border border-slate-100 bg-white px-6 py-12 text-center shadow-xl shadow-[#092D4B]/5 sm:px-12">
-          <div className="mx-auto mb-7 flex h-24 w-24 items-center justify-center rounded-3xl bg-[#FFF8DF] text-[#B88700]">
-            <CheckCircle2 size={48} />
+      <section className="py-20 bg-transparent">
+        <div className="max-w-2xl mx-auto px-6 text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 mb-6">
+            <CheckCircle2 size={40} />
           </div>
-
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#092D4B]">
-            <CheckCircle2 size={15} />
-            Permintaan Berhasil
-          </span>
-
-          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-[#092D4B] sm:text-4xl">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
             Permintaan Cetak KTL Berhasil!
           </h2>
-
-          <p className="mb-8 text-sm leading-7 text-slate-500 sm:text-base">
-            Terima kasih! Pembayaran Anda sedang diproses oleh sistem. Kami
-            akan segera memproses pencetakan Kartu Tanda Lunas (KTL) STNK Anda.
+          <p className="text-slate-600 dark:text-slate-400 mb-6 text-base">
+            Terima kasih! Pembayaran Anda sedang diproses oleh sistem. Kami akan
+            segera mencetak Kartu Tanda Lunas (KTL) STNK Anda.
           </p>
-
-          <Button
-            variant="primary"
-            onClick={() => setIsSuccess(false)}
-          >
+          <Button variant="primary" onClick={() => setIsSuccess(false)}>
             Buat Permintaan Lainnya
           </Button>
         </div>
@@ -150,316 +127,206 @@ export default function CetakKtlSection() {
   }
 
   return (
-    <section
-      id="cetak-ktl"
-      className="relative overflow-hidden bg-[#F7F9FC] py-16 sm:py-20 lg:py-24"
-    >
-      {/* Background Decoration */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#092D4B]/5 blur-3xl" />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-
-          {/* Informasi Layanan */}
-          <div className="lg:sticky lg:top-28">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#092D4B]">
-              <Sparkles className="h-4 w-4 text-[#B88700]" />
-              Layanan Khusus BANTU URUSIN
-            </div>
-
-            <h2 className="mb-6 text-3xl font-extrabold leading-tight tracking-tight text-[#092D4B] sm:text-4xl md:text-5xl">
-              Cetak Resi
-              <span className="mt-1 block text-[#D9A400]">
-                KTL STNK Resmi
-              </span>
+    <section id="cetak-ktl" className="py-12 sm:py-20 relative overflow-hidden bg-transparent">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="flex flex-col lg:flex-row gap-10 lg:gap-12 items-center">
+          {/* Left Column: Context */}
+          <div className="flex-1 text-center lg:text-left">
+            <span className="inline-block text-emerald-800 text-xs font-bold tracking-widest uppercase mb-3 px-3 py-1 bg-emerald-50 rounded-full border border-emerald-100">
+              Layanan Khusus
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Cetak Resi KTL STNK Resmi
             </h2>
-
-            <p className="mb-8 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
-              Bagi Anda yang sudah melakukan pembayaran pajak STNK secara
-              online atau melalui minimarket seperti Indomaret, Alfamart,
-              Tokopedia, dan lainnya, kami bantu cetak fisik Kartu Tanda
-              Lunas (KTL) tanpa perlu antre ke Samsat.
+            <p className="text-sm sm:text-base text-slate-600 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Bagi Anda yang sudah melakukan pembayaran pajak STNK via online/minimarket (Indomaret, Alfamart, Tokopedia, dll), kami bantu cetak fisik Kartu Tanda Lunas (KTL) aslinya tanpa perlu antre ke Samsat.
             </p>
 
-            {/* Feature Cards */}
-            <div className="space-y-4">
-              <div className="group flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#092D4B] text-[#F4B817] transition-transform group-hover:scale-105">
-                  <ShieldCheck className="h-6 w-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 max-w-lg mx-auto lg:mx-0 text-left">
+              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white sm:bg-transparent border border-slate-100 sm:border-none shadow-xs sm:shadow-none">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100/80 text-emerald-800 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-emerald-800" />
                 </div>
                 <div>
-                  <h4 className="mb-1 font-bold text-[#092D4B]">
+                  <h4 className="font-bold text-slate-900 text-sm">
                     Resmi & Sah Hukum
                   </h4>
-                  <p className="text-xs leading-6 text-slate-500 sm:text-sm">
+                  <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                     Proses pencetakan legal dan langsung divalidasi ke Samsat.
                   </p>
                 </div>
               </div>
 
-              <div className="group flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F4B817] text-[#092D4B] transition-transform group-hover:scale-105">
-                  <CreditCard className="h-6 w-6" />
+              <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white sm:bg-transparent border border-slate-100 sm:border-none shadow-xs sm:shadow-none">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100/80 text-emerald-800 flex items-center justify-center shrink-0">
+                  <span className="text-emerald-800 font-extrabold text-base">Rp</span>
                 </div>
                 <div>
-                  <h4 className="mb-1 font-bold text-[#092D4B]">
+                  <h4 className="font-bold text-slate-900 text-sm">
                     Biaya Jasa Seikhlasnya
                   </h4>
-                  <p className="text-xs leading-6 text-slate-500 sm:text-sm">
-                    Tentukan sendiri nilai apresiasi jasa sesuai kenyamanan
-                    Anda.
+                  <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                    Tentukan sendiri nilai apresiasi jasa sesuai kenyamanan Anda.
                   </p>
                 </div>
               </div>
-
-              <div className="group flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#092D4B] text-[#F4B817] transition-transform group-hover:scale-105">
-                  <FileCheck className="h-6 w-6" />
-                </div>
-                <div>
-                  <h4 className="mb-1 font-bold text-[#092D4B]">
-                    Proses Lebih Praktis
-                  </h4>
-                  <p className="text-xs leading-6 text-slate-500 sm:text-sm">
-                    Ajukan permintaan secara online tanpa harus datang langsung
-                    untuk melakukan pemesanan.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Information Note */}
-            <div className="mt-7 flex items-start gap-3 rounded-2xl border border-[#F4B817]/30 bg-[#FFF8DF] p-5">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#092D4B]" />
-              <p className="text-xs leading-6 text-slate-600">
-                Pastikan bukti pembayaran atau foto STNK yang Anda unggah dapat
-                terbaca dengan jelas agar proses pemeriksaan berjalan lancar.
-              </p>
             </div>
           </div>
 
-          {/* Formulir */}
-          <div className="w-full">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_60px_rgba(9,45,75,0.09)]">
-
-              {/* Form Header */}
-              <div className="relative overflow-hidden bg-[#092D4B] px-6 py-7 sm:px-8 sm:py-8">
-                <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
-                <div className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-[#F4B817]/10 blur-2xl" />
-
-                <div className="relative flex items-center gap-4">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F4B817] text-[#092D4B] shadow-lg shadow-black/10">
-                    <Car className="h-7 w-7" />
+          {/* Right Column: Form */}
+          <div className="flex-1 w-full max-w-xl">
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-xl shadow-slate-200/50">
+              <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">
+                        Nama Lengkap <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="customer_name"
+                        value={formData.customer_name}
+                        onChange={handleChange}
+                        placeholder="Sesuai nama STNK"
+                        className="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all placeholder:text-slate-400 font-medium"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5 uppercase tracking-wide">
+                        <Phone size={13} className="text-slate-400" />
+                        Nomor WhatsApp <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone_number"
+                        value={formData.phone_number}
+                        onChange={handleChange}
+                        placeholder="08123456789"
+                        className="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all placeholder:text-slate-400 font-medium"
+                        required
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-[#F4B817]">
-                      BANTU URUSIN
-                    </span>
-                    <h3 className="text-xl font-extrabold text-white sm:text-2xl">
-                      Formulir Cetak KTL
-                    </h3>
-                    <p className="mt-1 text-xs text-blue-100/75 sm:text-sm">
-                      Lengkapi data berikut untuk mengajukan permintaan.
-                    </p>
-                  </div>
-                </div>
-              </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-8">
-
-                {/* Nama dan Nomor WhatsApp */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
-                    <label className={labelClass}>
-                      Nama Lengkap <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5 uppercase tracking-wide">
+                      <Car size={13} className="text-slate-400" />
+                      Jenis Kendaraan <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      name="customer_name"
-                      value={formData.customer_name}
-                      onChange={handleChange}
-                      placeholder="Sesuai nama STNK"
-                      className={inputClass}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Phone className="h-3.5 w-3.5 text-[#D9A400]" />
-                        Nomor WhatsApp
-                        <span className="text-red-500">*</span>
-                      </span>
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone_number"
-                      value={formData.phone_number}
-                      onChange={handleChange}
-                      placeholder="08123456789"
-                      className={inputClass}
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Jenis Kendaraan */}
-                <div>
-                  <label className={labelClass}>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Car className="h-3.5 w-3.5 text-[#D9A400]" />
-                      Jenis Kendaraan
-                    </span>
-                    <span className="ml-1 text-red-500">*</span>
-                  </label>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    {["Motor", "Mobil"].map((type) => (
+                    <div className="grid grid-cols-2 gap-2">
                       <label
-                        key={type}
-                        className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-4 transition-all duration-200 ${
-                          formData.vehicle_type === type
-                            ? "border-[#092D4B] bg-[#092D4B] font-bold text-white shadow-lg shadow-[#092D4B]/15"
-                            : "border-slate-200 bg-slate-50 font-medium text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5]"
+                        className={`flex items-center justify-center py-2.5 px-3 rounded-xl border cursor-pointer transition-all active:scale-95 ${
+                          formData.vehicle_type === "Motor"
+                            ? "bg-emerald-900 border-emerald-900 text-white shadow-xs font-bold"
+                            : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium"
                         }`}
                       >
                         <input
                           type="radio"
                           name="vehicle_type"
-                          value={type}
-                          checked={formData.vehicle_type === type}
+                          value="Motor"
+                          checked={formData.vehicle_type === "Motor"}
                           onChange={handleChange}
                           className="sr-only"
                         />
-                        <Car className="h-5 w-5" />
-                        <span className="text-sm">{type}</span>
+                        <span className="text-xs">Motor</span>
                       </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Wilayah Samsat */}
-                <div>
-                  <label className={labelClass}>
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-[#D9A400]" />
-                      Wilayah Samsat
-                      <span className="text-red-500">*</span>
-                    </span>
-                  </label>
-
-                  <select
-                    name="region"
-                    value={formData.region}
-                    onChange={handleChange}
-                    className={inputClass}
-                    required
-                  >
-                    <option value="Jakarta">Jakarta</option>
-                    <option value="Tangerang">Tangerang</option>
-                    <option value="Depok">Depok</option>
-                    <option value="Bekasi">Bekasi</option>
-                  </select>
-                </div>
-
-                {/* Upload File */}
-                <div>
-                  <label className={labelClass}>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Upload className="h-3.5 w-3.5 text-[#D9A400]" />
-                      Bukti Bayar / Foto STNK
-                      <span className="text-red-500">*</span>
-                    </span>
-                  </label>
-
-                  <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 transition-all hover:border-[#D9A400] hover:bg-[#FFFDF5]">
-                    <div className="mb-3 flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF3C4] text-[#092D4B]">
-                        <Upload className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-[#092D4B]">
-                          Unggah dokumen Anda
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          JPG, PNG, atau PDF
-                        </p>
-                      </div>
+                      <label
+                        className={`flex items-center justify-center py-2.5 px-3 rounded-xl border cursor-pointer transition-all active:scale-95 ${
+                          formData.vehicle_type === "Mobil"
+                            ? "bg-emerald-900 border-emerald-900 text-white shadow-xs font-bold"
+                            : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 font-medium"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="vehicle_type"
+                          value="Mobil"
+                          checked={formData.vehicle_type === "Mobil"}
+                          onChange={handleChange}
+                          className="sr-only"
+                        />
+                        <span className="text-xs">Mobil</span>
+                      </label>
                     </div>
+                  </div>
 
-                    <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) =>
-                        setBuktiKtlFile(e.target.files?.[0] || null)
-                      }
-                      className="w-full cursor-pointer text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#092D4B] file:px-4 file:py-2.5 file:text-xs file:font-bold file:text-white file:transition-colors hover:file:bg-[#12466D]"
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5 uppercase tracking-wide">
+                      <MapPin size={13} className="text-slate-400" />
+                      Wilayah Samsat <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      name="region"
+                      value={formData.region}
+                      onChange={handleChange}
+                      className="w-full px-3.5 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all font-semibold"
                       required
-                    />
+                    >
+                      <option value="Jakarta">Jakarta</option>
+                      <option value="Tangerang">Tangerang</option>
+                      <option value="Depok">Depok</option>
+                      <option value="Bekasi">Bekasi</option>
+                    </select>
+                  </div>
 
-                    {buktiKtlFile && (
-                      <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#F4B817]/30 bg-[#FFF8DF] p-3">
-                        <FileCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#092D4B]" />
-                        <p className="break-all text-xs font-semibold text-[#092D4B]">
-                          File dipilih: {buktiKtlFile.name}
-                        </p>
+                  <div className="sm:col-span-2">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5 uppercase tracking-wide">
+                        <Upload size={13} className="text-slate-400" />
+                        Bukti Bayar / Foto STNK <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={(e) =>
+                          setBuktiKtlFile(e.target.files?.[0] || null)
+                        }
+                        className="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 pt-3 border-t border-slate-100">
+                    <label className="block text-xs font-bold text-slate-800 mb-1.5 uppercase tracking-wide">
+                      Nominal Biaya Jasa (Seikhlasnya){" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                        <span className="text-slate-400 font-bold text-sm">
+                          Rp
+                        </span>
                       </div>
-                    )}
+                      <input
+                        type="text"
+                        value={
+                          formData.fee
+                            ? Number(formData.fee).toLocaleString("id-ID")
+                            : ""
+                        }
+                        onChange={handleFeeChange}
+                        placeholder="0"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-emerald-300 bg-emerald-50/40 text-slate-900 text-lg font-black focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition-all"
+                        required
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Biaya Jasa */}
-                <div className="rounded-2xl border border-[#F4B817]/30 bg-[#FFFDF5] p-5">
-                  <label className={labelClass}>
-                    Nominal Biaya Jasa (Seikhlasnya)
-                    <span className="ml-1 text-red-500">*</span>
-                  </label>
-
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-extrabold text-[#092D4B]">
-                      Rp
-                    </span>
-                    <input
-                      type="text"
-                      value={
-                        formData.fee
-                          ? Number(formData.fee).toLocaleString("id-ID")
-                          : ""
-                      }
-                      onChange={handleFeeChange}
-                      placeholder="0"
-                      className="w-full rounded-xl border border-[#F4B817]/50 bg-white py-4 pl-12 pr-4 text-xl font-extrabold text-[#092D4B] outline-none transition-all placeholder:text-slate-300 focus:border-[#D9A400] focus:ring-4 focus:ring-[#F4B817]/15"
-                      required
-                    />
-                  </div>
-
-                  <p className="mt-3 text-xs leading-5 text-slate-500">
-                    Masukkan nominal apresiasi jasa sesuai keinginan Anda.
-                    Minimal Rp1.
-                  </p>
-                </div>
-
-                {/* Submit */}
-                <div className="pt-1">
+                <div className="pt-2">
                   <Button
                     type="submit"
                     variant="primary"
                     size="lg"
-                    className="w-full rounded-xl bg-[#092D4B] py-4 text-sm font-bold text-white shadow-lg shadow-[#092D4B]/20 transition-all hover:bg-[#12466D] active:scale-[0.98] sm:rounded-2xl sm:text-base"
+                    className="w-full py-3.5 text-sm sm:text-base font-bold bg-emerald-900 hover:bg-emerald-800 shadow-lg shadow-emerald-900/20 text-white rounded-xl sm:rounded-2xl active:scale-[0.98]"
                     isLoading={isLoading}
                   >
-                    <span className="inline-flex items-center justify-center gap-2">
-                      <ShieldCheck className="h-5 w-5" />
-                      Kirim Permintaan & Bayar
-                    </span>
+                    Kirim Permintaan & Bayar
                   </Button>
-
-                  <p className="mt-4 text-center text-xs leading-5 text-slate-400">
-                    Pastikan seluruh data sudah benar sebelum mengirim
-                    permintaan.
-                  </p>
                 </div>
               </form>
             </div>

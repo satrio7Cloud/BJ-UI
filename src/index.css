@@ -2,53 +2,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --brand-navy: #092D4B;
-  --brand-gold: #F4B817;
-  --brand-gold-soft: #FFF3CC;
-  --brand-background: #F7FAFC;
-  color: var(--brand-navy);
-  background: var(--brand-background);
-}
-
 @keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 .animate-slideUp {
-  animation: slideUp 0.25s ease-out;
+    animation: slideUp 0.25s ease-out;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
+html,
 body {
-  margin: 0;
-  overflow-x: hidden;
-  max-width: 100%;
-  background: var(--brand-background);
-  color: var(--brand-navy);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-
-::selection {
-  background: #FCE49A;
-  color: #092D4B;
+    overflow-x: hidden;
+    max-width: 100%;
 }
