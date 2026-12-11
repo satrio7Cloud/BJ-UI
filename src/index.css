@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @keyframes slideUp {
     from {
         transform: translateY(30px);
@@ -16,6 +18,8 @@
     animation: slideUp 0.25s ease-out;
 }
 
-html {
-  overflow-y: scroll;
+html,
+body {
+    overflow-x: hidden;
+    max-width: 100%;
 }

@@ -1,0 +1,40 @@
+import { httpClient } from './httpClient';
+import type { CompanyProfile } from '../types';
+
+export type { CompanyProfile };
+
+export const DEFAULT_OFFICE_PROFILE: CompanyProfile = {
+  id: "48f7a65e-c273-4757-8880-8f5de48bc827",
+  office_name: "Urus Berkas Kendaraan bersama",
+  full_address: "Jl. Hasan Saban Kp.Pulo Kota Depok No. 04, Rt.03/09",
+  post_code: "16435",
+  phone_number: "085156419062",
+  operational_hours: "Senin – Sabtu (08:00 – 17:00 WIB)",
+};
+
+/**
+ * Mengambil informasi profil kantor / master office biro jasa
+ */
+export const getCompanyProfile = async (): Promise<{
+  data: CompanyProfile;
+  message: string;
+  status: string;
+}> => {
+  return httpClient.get<{
+    data: CompanyProfile;
+    message: string;
+    status: string;
+  }>('/company-profile', { skipAuth: true });
+};
+
+/**
+ * Memperbarui profil kantor (Admin)
+ */
+export const updateCompanyProfile = async (
+  data: Partial<CompanyProfile>
+): Promise<{ data: CompanyProfile; message: string; status: string }> => {
+  return httpClient.put<{ data: CompanyProfile; message: string; status: string }>(
+    '/company-profile',
+    data
+  );
+};
