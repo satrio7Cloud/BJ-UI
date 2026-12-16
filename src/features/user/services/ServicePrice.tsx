@@ -17,8 +17,6 @@ export default function ServicePrice({ onOpenServices }: Props) {
   return (
     <section className="relative isolate overflow-hidden bg-[#F7FAFC] py-16 sm:py-20 lg:py-24">
       {/* BACKGROUND DECORATION */}
-      <div className="absolute -left-32 top-0 -z-10 h-80 w-80 rounded-full bg-amber-100/60 blur-3xl" />
-      <div className="absolute -right-32 bottom-0 -z-10 h-96 w-96 rounded-full bg-blue-100/60 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
         {/* LABEL */}
@@ -64,8 +62,6 @@ export default function ServicePrice({ onOpenServices }: Props) {
 
         {/* CTA PANEL */}
         <div className="relative mt-10 overflow-hidden rounded-3xl bg-[#092D4B] p-6 shadow-xl shadow-blue-950/10 sm:mt-12 sm:p-9">
-          <div className="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#F4B817]/10 blur-2xl" />
-          <div className="absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-blue-400/10 blur-2xl" />
 
           <div className="relative z-10">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4B817] text-[#092D4B]">

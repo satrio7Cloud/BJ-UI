@@ -42,8 +42,6 @@ export default function HowItWorks() {
       className="relative isolate overflow-hidden bg-[#F7FAFC] py-16 sm:py-20 lg:py-24"
     >
       {/* BACKGROUND DECORATION */}
-      <div className="absolute -right-32 top-0 -z-10 h-80 w-80 rounded-full bg-amber-100/50 blur-3xl" />
-      <div className="absolute -bottom-32 -left-32 -z-10 h-80 w-80 rounded-full bg-blue-100/50 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -133,8 +131,6 @@ export default function HowItWorks() {
         </div>
       </div>
 
-      {/* BOTTOM ACCENT */}
-      <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#092D4B] via-[#F4B817] to-[#092D4B]" />
     </section>
   );
 }

@@ -56,8 +56,6 @@ export default function Advantages() {
       className="relative overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
     >
       {/* Background Decoration */}
-      <div className="pointer-events-none absolute -right-40 top-10 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -left-40 bottom-0 h-80 w-80 rounded-full bg-[#092D4B]/5 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 

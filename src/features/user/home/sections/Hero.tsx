@@ -15,7 +15,6 @@ export default function Hero() {
       className="relative isolate overflow-hidden bg-[#F7FAFC]"
     >
       {/* Background */}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_35%,#FFF0C2_0,transparent_32%),linear-gradient(115deg,#F8FBFD_0%,#FFFFFF_55%,#F2F7FA_100%)]" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-[72%] overflow-hidden lg:block"
@@ -131,8 +130,6 @@ export default function Hero() {
         <div aria-hidden="true" className="hidden lg:block" />
       </div>
 
-      {/* BOTTOM ACCENT */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-[#092D4B] via-[#F4B817] to-[#092D4B]" />
     </section>
   );
 }

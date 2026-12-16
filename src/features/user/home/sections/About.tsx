@@ -19,11 +19,9 @@ export default function About() {
   return (
     <section
       id="tentang-kami"
-      className="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
+      className="relative isolate overflow-hidden bg-[#F7FAFC] py-16 sm:py-20 lg:py-24"
     >
       {/* BACKGROUND DECORATION */}
-      <div className="absolute -left-32 top-20 -z-10 h-80 w-80 rounded-full bg-amber-100/50 blur-3xl" />
-      <div className="absolute -bottom-32 -right-20 -z-10 h-96 w-96 rounded-full bg-blue-100/50 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">

@@ -106,8 +106,6 @@ export default function Testimonials() {
       className="relative isolate overflow-hidden bg-[#F7FAFC] px-4 py-16 sm:py-20 lg:py-24"
     >
       {/* BACKGROUND DECORATION */}
-      <div className="pointer-events-none absolute -left-40 top-20 -z-10 h-80 w-80 rounded-full bg-[#F4B817]/15 blur-3xl" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-[#092D4B]/5 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl">
 
@@ -257,8 +255,6 @@ export default function Testimonials() {
         </div>
       </div>
 
-      {/* BOTTOM ACCENT */}
-      <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#092D4B] via-[#F4B817] to-[#092D4B]" />
     </section>
   );
 }

@@ -209,12 +209,36 @@ export default function TaxCalculatorSection({ compact = false }: TaxCalculatorS
           </div>
         </div>}
 
+        {compact && (
+          <div className="relative mb-5 overflow-hidden rounded-[26px] border border-[#163F5D] bg-gradient-to-r from-[#071F35] via-[#092D4B] to-[#16466A] p-5 text-white shadow-xl shadow-[#092D4B]/15 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7 sm:py-5">
+            <div className="pointer-events-none absolute -right-10 -top-24 h-52 w-52 rounded-full border-[26px] border-white/5" />
+            <div className="relative">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F4B817]/25 bg-white/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#F4B817]">
+                <Sparkles className="h-3 w-3" /> Simulasi Biaya Kendaraan
+              </span>
+              <h2 className="mt-2 text-xl font-black tracking-tight sm:text-2xl">Pajak dan biaya layanan, lebih mudah dipahami.</h2>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-blue-100/75 sm:text-sm">Masukkan informasi dari STNK untuk melihat rincian estimasi sebelum memilih layanan.</p>
+            </div>
+            <div className="relative mt-4 flex shrink-0 items-center gap-2 sm:mt-0">
+              <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-bold text-white/90">01&nbsp; Data STNK</span>
+              <span className="text-[#F4B817]">→</span>
+              <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-bold text-white/90">02&nbsp; Estimasi</span>
+            </div>
+          </div>
+        )}
+
         {/* Calculator Content */}
         <div className={`grid items-start ${compact ? "gap-4 lg:grid-cols-12 lg:gap-5" : "gap-6 lg:grid-cols-12 lg:gap-8"}`}>
           {/* Form Input */}
           <div className="lg:col-span-7">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_55px_rgba(9,45,75,0.07)]">
-              <div className="relative overflow-hidden bg-[#092D4B] px-5 py-6 sm:px-7">
+            <div className={`overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_18px_55px_rgba(9,45,75,0.07)] ${compact ? "p-4 sm:p-6" : ""}`}>
+              {compact ? <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF2C5] text-[#092D4B]"><Car className="h-5 w-5" /></span>
+                <div>
+                  <span className="block text-[9px] font-black uppercase tracking-[0.16em] text-[#B88700]">Langkah 1 · Data kendaraan</span>
+                  <h3 className="mt-0.5 text-lg font-black text-[#092D4B]">Isi informasi dari STNK</h3>
+                </div>
+              </div> : <div className="relative overflow-hidden bg-[#092D4B] px-5 py-6 sm:px-7">
                 <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full border-[25px] border-white/5" />
 
                 <div className="relative flex items-center gap-4">
@@ -234,9 +258,9 @@ export default function TaxCalculatorSection({ compact = false }: TaxCalculatorS
                     </p>
                   </div>
                 </div>
-              </div>
+              </div>}
 
-              <div className="p-4 sm:p-7">
+              <div className={compact ? "" : "p-4 sm:p-7"}>
                 <TaxCalculatorForm
                   formData={formData}
                   setFormData={setFormData}
@@ -246,6 +270,7 @@ export default function TaxCalculatorSection({ compact = false }: TaxCalculatorS
                   loadingServices={loadingServices}
                   isCalculating={isCalculating}
                   onSubmit={handleCalculate}
+                  compact={compact}
                 />
               </div>
             </div>
@@ -253,7 +278,7 @@ export default function TaxCalculatorSection({ compact = false }: TaxCalculatorS
 
           {/* Estimate Result */}
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_55px_rgba(9,45,75,0.07)]">
+            {!compact && <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_55px_rgba(9,45,75,0.07)]">
               <div className="relative overflow-hidden bg-[#092D4B] px-5 py-6 sm:px-7">
                 <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full border-[25px] border-white/5" />
 
@@ -283,12 +308,13 @@ export default function TaxCalculatorSection({ compact = false }: TaxCalculatorS
                   onProceedToCheckout={handleProceedToCheckout}
                 />
               </div>
-            </div>
+            </div>}
+            {compact && <TaxEstimateResult calculatedResult={calculatedResult} formData={formData} onProceedToCheckout={handleProceedToCheckout} compact />}
           </div>
         </div>
 
         {/* Information */}
-        <div className={`flex items-start gap-3 rounded-2xl border border-[#F4B817]/30 bg-[#FFF8DF] p-4 ${compact ? "mt-4" : "mt-8 sm:mt-10 sm:p-5"}`}>
+        <div className={`flex items-start gap-3 rounded-2xl border border-[#F4B817]/30 p-4 ${compact ? "mt-5 bg-white shadow-sm" : "mt-8 bg-[#FFF8DF] sm:mt-10 sm:p-5"}`}>
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#092D4B]" />
 
           <p className="text-xs leading-6 text-slate-600 sm:text-sm">

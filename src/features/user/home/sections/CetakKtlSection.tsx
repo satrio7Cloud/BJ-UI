@@ -1,6 +1,8 @@
 
 import {
+  Bike,
   Car,
+  CarFront,
   CheckCircle2,
   MapPin,
   Phone,
@@ -112,16 +114,15 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
     }
   };
 
-  const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15";
+  const inputClass = `w-full rounded-xl border px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#D9A400] focus:bg-white focus:ring-4 focus:ring-[#F4B817]/15 ${compact ? "border-slate-200 bg-white shadow-sm" : "border-slate-200 bg-slate-50"}`;
 
-  const labelClass =
-    "mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#092D4B]";
+  const labelClass = compact
+    ? "mb-2 block text-[11px] font-extrabold tracking-wide text-[#173A56]"
+    : "mb-2 block text-xs font-extrabold uppercase tracking-wider text-[#092D4B]";
 
   if (isSuccess) {
     return (
       <section className={`relative overflow-hidden bg-[#F7F9FC] px-4 ${compact ? "py-10 sm:py-14" : "py-20 sm:py-28"}`}>
-        <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-2xl rounded-3xl border border-slate-100 bg-white px-6 py-12 text-center shadow-xl shadow-[#092D4B]/5 sm:px-12">
           <div className="mx-auto mb-7 flex h-24 w-24 items-center justify-center rounded-3xl bg-[#FFF8DF] text-[#B88700]">
@@ -159,8 +160,6 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
       className={`relative overflow-hidden ${compact ? "bg-transparent py-4 sm:py-6" : "bg-[#F7F9FC] py-16 sm:py-20 lg:py-24"}`}
     >
       {/* Background Decoration */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#092D4B]/5 blur-3xl" />
 
       <div className={`relative z-10 mx-auto ${compact ? "max-w-[1480px] px-3 sm:px-5 lg:px-7" : "max-w-7xl px-4 sm:px-6 lg:px-8"}`}>
         <div className={`grid items-start ${compact ? "gap-5 lg:grid-cols-[0.78fr_1.22fr] lg:gap-6" : "gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16"}`}>
@@ -246,12 +245,11 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
 
           {/* Formulir */}
           <div className="w-full">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_60px_rgba(9,45,75,0.09)]">
+          <div className={`overflow-hidden border shadow-[0_20px_60px_rgba(9,45,75,0.09)] ${compact ? "rounded-[28px] border-slate-200 bg-[#F5F7FA]" : "rounded-3xl border-slate-200/80 bg-white"}`}>
 
               {/* Form Header */}
               {!compact ? <div className="relative overflow-hidden bg-[#092D4B] px-6 py-7 sm:px-8 sm:py-8">
                 <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
-                <div className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-[#F4B817]/10 blur-2xl" />
 
                 <div className="relative flex items-center gap-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F4B817] text-[#092D4B] shadow-lg shadow-black/10">
@@ -269,13 +267,17 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                     </p>
                   </div>
                 </div>
-              </div> : <div className="border-b border-slate-100 bg-gradient-to-r from-white to-slate-50 px-5 py-5 sm:px-7">
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B88700]">Data Pengajuan</span>
-                <h3 className="mt-1 text-xl font-black text-[#092D4B]">Lengkapi detail pemohon</h3>
-                <p className="mt-1 text-xs text-slate-500">Kolom bertanda bintang wajib diisi.</p>
+              </div> : <div className="relative overflow-hidden border-b border-[#234D6C] bg-gradient-to-r from-[#092D4B] via-[#103B5C] to-[#16496C] px-5 py-5 text-white sm:px-7">
+                <div className="pointer-events-none absolute -right-8 -top-20 h-48 w-48 rounded-full border-[24px] border-white/5" />
+                <div className="relative flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F4B817] text-[#092D4B]"><Car className="h-5 w-5" /></span>
+                  <div><span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#F4B817]">Data Pengajuan · 01</span>
+                  <h3 className="mt-1 text-lg font-black text-white sm:text-xl">Lengkapi detail pemohon</h3>
+                  <p className="mt-1 text-xs text-blue-100/75">Kolom bertanda bintang wajib diisi.</p></div>
+                </div>
               </div>}
 
-              <form onSubmit={handleSubmit} className={`space-y-5 ${compact ? "p-5 sm:p-7" : "space-y-6 p-5 sm:p-8"}`}>
+              <form onSubmit={handleSubmit} className={`space-y-5 ${compact ? "p-4 sm:p-6" : "space-y-6 p-5 sm:p-8"}`}>
 
                 {/* Nama dan Nomor WhatsApp */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -330,8 +332,8 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                         key={type}
                         className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-4 transition-all duration-200 ${
                           formData.vehicle_type === type
-                            ? "border-[#092D4B] bg-[#092D4B] font-bold text-white shadow-lg shadow-[#092D4B]/15"
-                            : "border-slate-200 bg-slate-50 font-medium text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5]"
+                            ? compact ? "border-[#092D4B] bg-[#092D4B] font-bold text-white shadow-lg shadow-[#092D4B]/20 ring-2 ring-[#F4B817]" : "border-[#092D4B] bg-[#092D4B] font-bold text-white shadow-lg shadow-[#092D4B]/15"
+                            : compact ? "border-slate-200 bg-white font-medium text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5]" : "border-slate-200 bg-slate-50 font-medium text-slate-600 hover:border-[#D9A400] hover:bg-[#FFFDF5]"
                         }`}
                       >
                         <input
@@ -342,8 +344,9 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                           onChange={handleChange}
                           className="sr-only"
                         />
-                        <Car className="h-5 w-5" />
+                        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${formData.vehicle_type === type ? "bg-[#F4B817] text-[#092D4B]" : "bg-slate-100 text-slate-500"}`}>{type === "Motor" ? <Bike className="h-5 w-5" /> : <CarFront className="h-5 w-5" />}</span>
                         <span className="text-sm">{type}</span>
+                        {compact && formData.vehicle_type === type && <CheckCircle2 className="ml-auto h-4 w-4 text-[#F4B817]" />}
                       </label>
                     ))}
                   </div>
@@ -383,7 +386,7 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                     </span>
                   </label>
 
-                  <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 transition-all hover:border-[#D9A400] hover:bg-[#FFFDF5]">
+                  <div className={`rounded-2xl border-2 border-dashed p-5 transition-all hover:border-[#D9A400] hover:bg-[#FFFDF5] ${compact ? "border-[#D5DEE8] bg-white" : "border-slate-200 bg-slate-50"}`}>
                     <div className="mb-3 flex items-center gap-3">
                       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF3C4] text-[#092D4B]">
                         <Upload className="h-5 w-5" />
@@ -420,14 +423,14 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                 </div>
 
                 {/* Biaya Jasa */}
-                <div className="rounded-2xl border border-[#F4B817]/30 bg-[#FFFDF5] p-5">
-                  <label className={labelClass}>
+                <div className={`rounded-2xl border p-5 ${compact ? "border-[#234D6C] bg-gradient-to-br from-[#0B304D] to-[#16496C] shadow-md" : "border-[#F4B817]/30 bg-[#FFFDF5]"}`}>
+                  <label className={`${labelClass} ${compact ? "text-white" : ""}`}>
                     Nominal Biaya Jasa (Seikhlasnya)
                     <span className="ml-1 text-red-500">*</span>
                   </label>
 
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-extrabold text-[#092D4B]">
+                    <span className={`absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-extrabold ${compact ? "text-[#B88700]" : "text-[#092D4B]"}`}>
                       Rp
                     </span>
                     <input
@@ -444,7 +447,7 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                     />
                   </div>
 
-                  <p className="mt-3 text-xs leading-5 text-slate-500">
+                  <p className={`mt-3 text-xs leading-5 ${compact ? "text-blue-100/70" : "text-slate-500"}`}>
                     Masukkan nominal apresiasi jasa sesuai keinginan Anda.
                     Minimal Rp1.
                   </p>
@@ -456,16 +459,16 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
                     type="submit"
                     variant="primary"
                     size="lg"
-                    className="w-full rounded-xl bg-[#092D4B] py-4 text-sm font-bold text-white shadow-lg shadow-[#092D4B]/20 transition-all hover:bg-[#12466D] active:scale-[0.98] sm:rounded-2xl sm:text-base"
+                    className={`w-full rounded-xl py-4 text-sm font-bold shadow-lg transition-all active:scale-[0.98] sm:rounded-2xl sm:text-base ${compact ? "bg-gradient-to-r from-[#092D4B] to-[#16496C] text-white ring-1 ring-[#F4B817] shadow-[#092D4B]/25 hover:from-[#123F61] hover:to-[#1D5C82]" : "bg-[#092D4B] text-white shadow-[#092D4B]/20 hover:bg-[#12466D]"}`}
                     isLoading={isLoading}
                   >
                     <span className="inline-flex items-center justify-center gap-2">
-                      <ShieldCheck className="h-5 w-5" />
+                      <ShieldCheck className={`h-5 w-5 ${compact ? "text-[#F4B817]" : ""}`} />
                       Kirim Permintaan & Bayar
                     </span>
                   </Button>
 
-                  <p className="mt-4 text-center text-xs leading-5 text-slate-400">
+                  <p className={`mt-4 text-center text-xs leading-5 ${compact ? "text-slate-500" : "text-slate-400"}`}>
                     Pastikan seluruh data sudah benar sebelum mengirim
                     permintaan.
                   </p>

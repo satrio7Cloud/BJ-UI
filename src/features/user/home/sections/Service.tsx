@@ -47,11 +47,9 @@ export default function Services() {
   return (
     <section
       id="layanan"
-      className="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24"
+      className="relative isolate overflow-hidden bg-[#F7FAFC] py-16 sm:py-20 lg:py-24"
     >
       {/* BACKGROUND DECORATION */}
-      <div className="absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-amber-100/40 blur-3xl" />
-      <div className="absolute -bottom-32 -left-32 -z-10 h-80 w-80 rounded-full bg-blue-100/40 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 

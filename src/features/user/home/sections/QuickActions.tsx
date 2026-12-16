@@ -30,7 +30,7 @@ export default function QuickActions() {
   }, [selectedForm]);
 
   return (
-    <section id="cek-pajak" className="bg-white px-4 py-3 sm:px-6 lg:px-8">
+    <section id="cek-pajak" className="bg-[#F7FAFC] px-4 py-3 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl gap-4 md:grid-cols-2">
         <button
           type="button"
@@ -114,7 +114,7 @@ export default function QuickActions() {
               </div>
               <div className="absolute bottom-0 left-0 h-0.5 w-full bg-gradient-to-r from-transparent via-[#F4B817] to-transparent" />
             </div>
-            <div className="min-h-full bg-[radial-gradient(ellipse_at_top_right,_rgba(244,184,23,0.08),_transparent_36%),linear-gradient(to_bottom,_#F4F7FB,_#FFFFFF_45%)]">
+            <div className="min-h-full bg-[#F7FAFC]">
               {selectedForm === "calculator" ? <TaxCalculatorSection compact /> : <CetakKtlSection compact />}
             </div>
           </motion.div>
