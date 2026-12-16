@@ -12,7 +12,11 @@ import TaxEstimateResult, {
   type CalculatedResult,
 } from "./calculator/TaxEstimateResult";
 
-export default function TaxCalculatorSection() {
+interface TaxCalculatorSectionProps {
+  compact?: boolean;
+}
+
+export default function TaxCalculatorSection({ compact = false }: TaxCalculatorSectionProps) {
   const navigate = useNavigate();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -164,16 +168,16 @@ export default function TaxCalculatorSection() {
 
   return (
     <section
-      id="cek-pajak"
-      className="relative overflow-hidden bg-[#F7F9FC] py-16 sm:py-20 lg:py-24"
+      id="kalkulator-form"
+      className={`relative overflow-hidden ${compact ? "bg-transparent py-4 sm:py-6" : "bg-[#F7F9FC] py-16 sm:py-20 lg:py-24"}`}
     >
       {/* Background Decoration */}
       <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#092D4B]/5 blur-3xl" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={`relative z-10 mx-auto ${compact ? "max-w-[1480px] px-3 sm:px-5 lg:px-7" : "max-w-7xl px-4 sm:px-6 lg:px-8"}`}>
         {/* Section Header */}
-        <div className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
+        {!compact && <div className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#092D4B]">
             <Calculator className="h-4 w-4 text-[#B88700]" />
             Kalkulator Pajak Kendaraan
@@ -203,10 +207,10 @@ export default function TaxCalculatorSection() {
               Mudah dan praktis
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* Calculator Content */}
-        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className={`grid items-start ${compact ? "gap-4 lg:grid-cols-12 lg:gap-5" : "gap-6 lg:grid-cols-12 lg:gap-8"}`}>
           {/* Form Input */}
           <div className="lg:col-span-7">
             <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_55px_rgba(9,45,75,0.07)]">
@@ -284,7 +288,7 @@ export default function TaxCalculatorSection() {
         </div>
 
         {/* Information */}
-        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-[#F4B817]/30 bg-[#FFF8DF] p-4 sm:mt-10 sm:p-5">
+        <div className={`flex items-start gap-3 rounded-2xl border border-[#F4B817]/30 bg-[#FFF8DF] p-4 ${compact ? "mt-4" : "mt-8 sm:mt-10 sm:p-5"}`}>
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#092D4B]" />
 
           <p className="text-xs leading-6 text-slate-600 sm:text-sm">

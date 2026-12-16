@@ -4,14 +4,13 @@ import { useNavigate } from "react-router-dom";
 import Footer from "../../../shared/layout/Footer";
 import Header from "../../../shared/layout/Header";
 import ServicePrice from "../services/ServicePrice";
-import TaxCalculatorSection from "../services/components/TaxCalculatorSection";
 
 import About from "./sections/About";
-import CetakKtlSection from "./sections/CetakKtlSection";
 import Excellence from "./sections/Excellence";
 import Hero from "./sections/Hero";
 import HowItWorks from "./sections/HowItWorks";
 import Services from "./sections/Service";
+import QuickActions from "./sections/QuickActions";
 import Testimonials from "./sections/Testimonial";
 
 export default function Home() {
@@ -23,12 +22,11 @@ export default function Home() {
 
       <main id="beranda" className="relative bg-transparent">
         <Hero />
-        <TaxCalculatorSection />
         <Services />
+        <QuickActions />
         <Excellence />
         <HowItWorks />
         <ServicePrice onOpenServices={() => navigate("/layanan")} />
-        <CetakKtlSection />
         <Testimonials />
         <About />
       </main>

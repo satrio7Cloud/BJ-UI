@@ -15,7 +15,11 @@ import toast from "react-hot-toast";
 import { createOrderKTL } from "../../../../api/order";
 import Button from "../../../../shared/components/Button";
 
-export default function CetakKtlSection() {
+interface CetakKtlSectionProps {
+  compact?: boolean;
+}
+
+export default function CetakKtlSection({ compact = false }: CetakKtlSectionProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -116,7 +120,7 @@ export default function CetakKtlSection() {
 
   if (isSuccess) {
     return (
-      <section className="relative overflow-hidden bg-[#F7F9FC] px-4 py-20 sm:py-28">
+      <section className={`relative overflow-hidden bg-[#F7F9FC] px-4 ${compact ? "py-10 sm:py-14" : "py-20 sm:py-28"}`}>
         <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-2xl rounded-3xl border border-slate-100 bg-white px-6 py-12 text-center shadow-xl shadow-[#092D4B]/5 sm:px-12">
@@ -152,30 +156,31 @@ export default function CetakKtlSection() {
   return (
     <section
       id="cetak-ktl"
-      className="relative overflow-hidden bg-[#F7F9FC] py-16 sm:py-20 lg:py-24"
+      className={`relative overflow-hidden ${compact ? "bg-transparent py-4 sm:py-6" : "bg-[#F7F9FC] py-16 sm:py-20 lg:py-24"}`}
     >
       {/* Background Decoration */}
       <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-[#F4B817]/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#092D4B]/5 blur-3xl" />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div className={`relative z-10 mx-auto ${compact ? "max-w-[1480px] px-3 sm:px-5 lg:px-7" : "max-w-7xl px-4 sm:px-6 lg:px-8"}`}>
+        <div className={`grid items-start ${compact ? "gap-5 lg:grid-cols-[0.78fr_1.22fr] lg:gap-6" : "gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16"}`}>
 
           {/* Informasi Layanan */}
-          <div className="lg:sticky lg:top-28">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#F4B817]/40 bg-[#FFF8DF] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#092D4B]">
+          <div className={compact ? "relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#071F35] via-[#092D4B] to-[#16466A] p-6 text-white shadow-xl shadow-[#092D4B]/15 sm:p-8" : "lg:sticky lg:top-28"}>
+            {compact && <div className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full border-[28px] border-white/5" />}
+            <div className={`relative mb-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold uppercase tracking-wider ${compact ? "border border-[#F4B817]/30 bg-white/10 text-[#F4B817]" : "border border-[#F4B817]/40 bg-[#FFF8DF] text-[#092D4B]"}`}>
               <Sparkles className="h-4 w-4 text-[#B88700]" />
               Layanan Khusus BANTU URUSIN
             </div>
 
-            <h2 className="mb-6 text-3xl font-extrabold leading-tight tracking-tight text-[#092D4B] sm:text-4xl md:text-5xl">
+            <h2 className={`relative mb-5 font-extrabold leading-tight tracking-tight ${compact ? "text-3xl text-white sm:text-4xl" : "text-3xl text-[#092D4B] sm:text-4xl md:text-5xl"}`}>
               Cetak Resi
-              <span className="mt-1 block text-[#D9A400]">
+              <span className={`mt-1 block ${compact ? "text-[#F4B817]" : "text-[#D9A400]"}`}>
                 KTL STNK Resmi
               </span>
             </h2>
 
-            <p className="mb-8 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p className={`relative mb-6 max-w-xl text-sm leading-7 sm:text-base ${compact ? "text-blue-100/80" : "text-slate-600"}`}>
               Bagi Anda yang sudah melakukan pembayaran pajak STNK secara
               online atau melalui minimarket seperti Indomaret, Alfamart,
               Tokopedia, dan lainnya, kami bantu cetak fisik Kartu Tanda
@@ -183,45 +188,45 @@ export default function CetakKtlSection() {
             </p>
 
             {/* Feature Cards */}
-            <div className="space-y-4">
-              <div className="group flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#092D4B] text-[#F4B817] transition-transform group-hover:scale-105">
+            <div className={compact ? "relative space-y-3" : "space-y-4"}>
+              <div className={`group flex items-start gap-4 rounded-2xl border p-4 transition-all duration-300 ${compact ? "border-white/10 bg-white/5 hover:bg-white/10" : "border-slate-100 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg"}`}>
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${compact ? "bg-[#F4B817] text-[#092D4B]" : "bg-[#092D4B] text-[#F4B817]"}`}>
                   <ShieldCheck className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="mb-1 font-bold text-[#092D4B]">
+                  <h4 className={`mb-1 font-bold ${compact ? "text-white" : "text-[#092D4B]"}`}>
                     Resmi & Sah Hukum
                   </h4>
-                  <p className="text-xs leading-6 text-slate-500 sm:text-sm">
+                  <p className={`text-xs leading-6 sm:text-sm ${compact ? "text-blue-100/70" : "text-slate-500"}`}>
                     Proses pencetakan legal dan langsung divalidasi ke Samsat.
                   </p>
                 </div>
               </div>
 
-              <div className="group flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F4B817] text-[#092D4B] transition-transform group-hover:scale-105">
+              <div className={`group flex items-start gap-4 rounded-2xl border p-4 transition-all duration-300 ${compact ? "border-white/10 bg-white/5 hover:bg-white/10" : "border-slate-100 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg"}`}>
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${compact ? "bg-[#F4B817] text-[#092D4B]" : "bg-[#F4B817] text-[#092D4B]"}`}>
                   <CreditCard className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="mb-1 font-bold text-[#092D4B]">
+                  <h4 className={`mb-1 font-bold ${compact ? "text-white" : "text-[#092D4B]"}`}>
                     Biaya Jasa Seikhlasnya
                   </h4>
-                  <p className="text-xs leading-6 text-slate-500 sm:text-sm">
+                  <p className={`text-xs leading-6 sm:text-sm ${compact ? "text-blue-100/70" : "text-slate-500"}`}>
                     Tentukan sendiri nilai apresiasi jasa sesuai kenyamanan
                     Anda.
                   </p>
                 </div>
               </div>
 
-              <div className="group flex items-start gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#092D4B] text-[#F4B817] transition-transform group-hover:scale-105">
+              <div className={`group flex items-start gap-4 rounded-2xl border p-4 transition-all duration-300 ${compact ? "border-white/10 bg-white/5 hover:bg-white/10" : "border-slate-100 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-[#F4B817]/50 hover:shadow-lg"}`}>
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${compact ? "bg-[#F4B817] text-[#092D4B]" : "bg-[#092D4B] text-[#F4B817]"}`}>
                   <FileCheck className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="mb-1 font-bold text-[#092D4B]">
+                  <h4 className={`mb-1 font-bold ${compact ? "text-white" : "text-[#092D4B]"}`}>
                     Proses Lebih Praktis
                   </h4>
-                  <p className="text-xs leading-6 text-slate-500 sm:text-sm">
+                  <p className={`text-xs leading-6 sm:text-sm ${compact ? "text-blue-100/70" : "text-slate-500"}`}>
                     Ajukan permintaan secara online tanpa harus datang langsung
                     untuk melakukan pemesanan.
                   </p>
@@ -230,9 +235,9 @@ export default function CetakKtlSection() {
             </div>
 
             {/* Information Note */}
-            <div className="mt-7 flex items-start gap-3 rounded-2xl border border-[#F4B817]/30 bg-[#FFF8DF] p-5">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#092D4B]" />
-              <p className="text-xs leading-6 text-slate-600">
+            <div className={`relative mt-5 flex items-start gap-3 rounded-2xl border p-4 ${compact ? "border-[#F4B817]/30 bg-[#F4B817]/10" : "border-[#F4B817]/30 bg-[#FFF8DF] p-5"}`}>
+              <ShieldCheck className={`mt-0.5 h-5 w-5 shrink-0 ${compact ? "text-[#F4B817]" : "text-[#092D4B]"}`} />
+              <p className={`text-xs leading-6 ${compact ? "text-blue-100/80" : "text-slate-600"}`}>
                 Pastikan bukti pembayaran atau foto STNK yang Anda unggah dapat
                 terbaca dengan jelas agar proses pemeriksaan berjalan lancar.
               </p>
@@ -244,7 +249,7 @@ export default function CetakKtlSection() {
             <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_60px_rgba(9,45,75,0.09)]">
 
               {/* Form Header */}
-              <div className="relative overflow-hidden bg-[#092D4B] px-6 py-7 sm:px-8 sm:py-8">
+              {!compact ? <div className="relative overflow-hidden bg-[#092D4B] px-6 py-7 sm:px-8 sm:py-8">
                 <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
                 <div className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-[#F4B817]/10 blur-2xl" />
 
@@ -264,9 +269,13 @@ export default function CetakKtlSection() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </div> : <div className="border-b border-slate-100 bg-gradient-to-r from-white to-slate-50 px-5 py-5 sm:px-7">
+                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#B88700]">Data Pengajuan</span>
+                <h3 className="mt-1 text-xl font-black text-[#092D4B]">Lengkapi detail pemohon</h3>
+                <p className="mt-1 text-xs text-slate-500">Kolom bertanda bintang wajib diisi.</p>
+              </div>}
 
-              <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-8">
+              <form onSubmit={handleSubmit} className={`space-y-5 ${compact ? "p-5 sm:p-7" : "space-y-6 p-5 sm:p-8"}`}>
 
                 {/* Nama dan Nomor WhatsApp */}
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
