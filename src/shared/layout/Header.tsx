@@ -68,7 +68,7 @@ export default function Header() {
           >
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white shadow-md shadow-[#092D4B]/15 transition-transform duration-300 group-hover:scale-105">
               <img
-                src="/logo-bantu-urusin-crop.png"
+                src="/logo-us.png"
                 alt="Logo Bantu Urusin STNK"
                 className="h-full w-full object-contain"
               />

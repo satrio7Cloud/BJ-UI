@@ -1,6 +1,6 @@
 server {
     listen 80;
-    server_name _;
+    server_name ${SERVER_NAME};
 
     root /usr/share/nginx/html;
     index index.html;
@@ -21,17 +21,19 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
-    # Reverse proxy ke backend STAGING (port 3001 di HOST)
+    # Reverse proxy ke backend (BACKEND_HOST:BACKEND_PORT dari env container)
+    # Catatan: pakai host/IP backend, bukan 127.0.0.1 (di dalam container, 127.0.0.1 = container sendiri)
     location /api/ {
-        proxy_pass http://103.127.135.226:3001;
+        proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT};
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # Swagger docs juga di-proxy (opsional, tetap akses via /docs backend)
     location /docs/ {
-        proxy_pass http://103.127.135.226:3001/docs/;
+        proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/docs/;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
     }

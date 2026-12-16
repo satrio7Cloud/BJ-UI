@@ -3,6 +3,7 @@ import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../../../../api/apiError";
 import { loginAdmin } from "../../../../api/auth";
+import { getAdminToken, setAdminToken } from "../../../../api/authToken";
 
 export function useAdminLogin() {
     const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ export function useAdminLogin() {
 
     // Redirect jika sudah login
     useEffect(() => {
-        const token = localStorage.getItem("adminToken");
+        const token = getAdminToken();
         if (token) {
             navigate("/dashboard", { replace: true });
         }
@@ -29,7 +30,11 @@ export function useAdminLogin() {
             const token = data.data?.token || data.token;
 
             if (token) {
-                localStorage.setItem("adminToken", token);
+                const saved = setAdminToken(token);
+                if (!saved) {
+                    toast.error("Login berhasil, tetapi sesi gagal disimpan di browser. Periksa pengaturan penyimpanan browser lalu coba lagi.");
+                    return;
+                }
             }
 
             toast.success("Login Berhasil!");

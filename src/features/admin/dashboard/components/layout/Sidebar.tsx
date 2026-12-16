@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getAdminProfile, logoutAdmin } from "../../../../../api/auth";
+import { clearAdminToken } from "../../../../../api/authToken";
 import { getUnreadNotifications } from "../../../../../api/notification";
 import NotificationDrawer from "./NotificationDrawer";
 
@@ -37,7 +38,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                 }
             } catch (err) {
                 console.error("Failed to load profile", err);
-                localStorage.removeItem('adminToken');
+                clearAdminToken();
                 navigate('/admin', { replace: true });
                 return;
             }
@@ -56,7 +57,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     const handleLogout = async () => {
         try {
             await logoutAdmin();
-            localStorage.removeItem('adminToken');
+            clearAdminToken();
             toast.success('Berhasil logout');
             navigate('/admin', { replace: true });
         } catch (error) {

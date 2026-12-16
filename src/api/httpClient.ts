@@ -1,5 +1,6 @@
 import { ApiError } from './apiError';
 import { API_BASE_URL } from './config';
+import { clearAdminToken, getAdminToken, hasAdminToken } from './authToken';
 import { ADMIN_PATHS } from '../shared/utils/constants';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
@@ -7,49 +8,18 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 
 export interface RequestOptions extends Omit<RequestInit, 'body' | 'method'> {
     body?: any;
     params?: Record<string, string | number | boolean | undefined | null>;
-    /**
-     * Jumlah percobaan ulang otomatis saat terjadi transient server error (502, 503, 504, network failure).
-     * Secara default:
-     * - 2 untuk method aman/idempotent (GET, HEAD, OPTIONS)
-     * - 0 untuk method mutating (POST, PUT, PATCH, DELETE) guna mencegah duplikasi data transaksi/order/invoice.
-     */
     retries?: number;
-    /**
-     * Waktu tunda dasar (ms) sebelum mencoba ulang. Menggunakan exponential backoff + jitter.
-     * Default: 1000ms.
-     */
     retryDelay?: number;
-    /**
-     * Lewati injeksi header Authorization Bearer token.
-     */
     skipAuth?: boolean;
-    /**
-     * Batas waktu request dalam milidetik (ms) sebelum dibatalkan oleh AbortController.
-     * Mencegah socket hang dan koneksi menggantung. Default: 15000ms (15 detik).
-     */
     timeout?: number;
-    /**
-     * Idempotency Key untuk menjamin keamanan eksekusi pada operasi mutating (POST/PUT/PATCH/DELETE).
-     * - Jika `true`: UUID v4 akan di-generate otomatis dan disertakan ke header `Idempotency-Key`.
-     * - Jika `string`: nilai tersebut langsung digunakan sebagai header `Idempotency-Key`.
-     */
     idempotencyKey?: string | boolean;
-    /**
-     * In-flight request deduplication (Promise Coalescing) untuk method GET.
-     * Menggabungkan beberapa request identik yang dieksekusi secara bersamaan menjadi satu network call.
-     * Default: true untuk method GET/HEAD.
-     */
     deduplicate?: boolean;
 }
 
-/**
- * Generate UUID v4 standar untuk Idempotency-Key
- */
 export function generateIdempotencyKey(): string {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
         return crypto.randomUUID();
     }
-    // Fallback UUID v4 jika crypto.randomUUID tidak tersedia di runtime lawas
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
         const r = (Math.random() * 16) | 0;
         const v = c === 'x' ? r : (r & 0x3) | 0x8;
@@ -57,14 +27,10 @@ export function generateIdempotencyKey(): string {
     });
 }
 
-/**
- * Daftar HTTP method yang aman dan idempotent menurut spesifikasi RFC 7231
- */
 const IDEMPOTENT_METHODS: ReadonlySet<HttpMethod> = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export class HttpClient {
     private customBaseUrl?: string;
-    /** Cache untuk in-flight request deduplication (Promise coalescing) */
     private inFlightRequests = new Map<string, Promise<any>>();
 
     constructor(baseUrl?: string) {
@@ -73,9 +39,6 @@ export class HttpClient {
         }
     }
 
-    /**
-     * Mendapatkan base URL API secara aman (menghindari TDZ / circular dependency saat startup)
-     */
     public getBaseUrl(): string {
         if (this.customBaseUrl) {
             return this.customBaseUrl;
@@ -86,16 +49,14 @@ export class HttpClient {
                 return API_BASE_URL.replace(/\/+$/, '');
             }
         } catch {
-            // Abaikan jika API_BASE_URL sedang dalam status TDZ
+            console.warn('API_BASE_URL is not defined');
         }
 
         const envUrl = import.meta.env.VITE_API_BASE_URL || '';
         return envUrl ? envUrl.replace(/\/+$/, '') : '';
     }
 
-    /**
-     * Membentuk URL lengkap berdasarkan baseUrl dan query parameters opsional
-     */
+    
     private buildUrl(endpoint: string, params?: Record<string, string | number | boolean | undefined | null>): string {
         let fullUrl: string;
 
@@ -122,32 +83,26 @@ export class HttpClient {
         return fullUrl;
     }
 
-    /**
-     * Menyiapkan Headers default termasuk token autentikasi dan Idempotency-Key
-     */
     private prepareHeaders(
         body: any,
         customHeaders?: HeadersInit,
         skipAuth = false,
-        _idempotencyKey?: string
+        idempotencyKey?: string
     ): Headers {
         const headers = new Headers(customHeaders || {});
 
-        // Inject Authorization token jika ada di localStorage
+        // Inject Authorization token jika ada (lewat modul authToken terpusat)
         if (!skipAuth && !headers.has('Authorization')) {
-            if (typeof localStorage !== 'undefined') {
-                const token = localStorage.getItem('adminToken');
-                if (token) {
-                    headers.set('Authorization', `Bearer ${token}`);
-                }
+            const token = getAdminToken();
+            if (token) {
+                headers.set('Authorization', `Bearer ${token}`);
             }
         }
 
-        // Catatan: Header kustom seperti Idempotency-Key tidak diinjek ke HTTP header browser
-        // agar tidak memicu pemblokiran CORS Preflight (Access-Control-Allow-Headers).
-        // Proteksi idempotency ganda tetap dijamin di sisi frontend lewat submission lock & promise coalescing.
+        if (idempotencyKey && !headers.has('Idempotency-Key')) {
+            headers.set('Idempotency-Key', idempotencyKey);
+        }
 
-        // Jika bukan FormData dan bukan URLSearchParams, set default Content-Type: application/json
         const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
         const isUrlSearchParams = typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams;
 
@@ -158,11 +113,7 @@ export class HttpClient {
         return headers;
     }
 
-    /**
-     * Hitung waktu tunda retry dengan Exponential Backoff + Full Jitter
-     */
     private calculateRetryDelay(attempt: number, baseDelay: number, retryAfterHeader?: string | null): number {
-        // Jika server mengembalikan header Retry-After (dalam detik)
         if (retryAfterHeader) {
             const parsedSeconds = parseInt(retryAfterHeader, 10);
             if (!isNaN(parsedSeconds) && parsedSeconds > 0) {
@@ -171,15 +122,11 @@ export class HttpClient {
         }
 
         const exponential = baseDelay * Math.pow(2, attempt);
-        const maxDelay = 10000; // maksimal 10 detik
-        // Full jitter: 50% - 100% dari exponential delay untuk menghindari thundering herd
+        const maxDelay = 10000; 
         const jittered = exponential * (0.5 + Math.random() * 0.5);
         return Math.min(jittered, maxDelay);
     }
 
-    /**
-     * Eksekusi request internal dengan timeout dan AbortController terpadu
-     */
     private async executeFetch(
         url: string,
         method: HttpMethod,
@@ -196,7 +143,6 @@ export class HttpClient {
             controller.abort(new Error(`Request timeout setelah ${timeoutMs}ms`));
         }, timeoutMs);
 
-        // Jika caller menyediakan AbortSignal sendiri, satukan dengan timeout controller
         let cleanupSignalListener: (() => void) | undefined;
         if (fetchOptions.signal) {
             const externalSignal = fetchOptions.signal;
@@ -232,9 +178,6 @@ export class HttpClient {
         }
     }
 
-    /**
-     * Memproses request HTTP dengan penanganan retry aman, idempotency key, timeout, dan in-flight deduplication
-     */
     public async request<T = any>(
         endpoint: string,
         method: HttpMethod,
@@ -242,7 +185,6 @@ export class HttpClient {
     ): Promise<T> {
         const isSafe = IDEMPOTENT_METHODS.has(method);
 
-        // Default retry: 2 untuk method aman (GET/HEAD/OPTIONS), 0 untuk mutating (POST/PUT/PATCH/DELETE)
         const defaultRetries = isSafe ? 2 : 0;
         const retries = options.retries !== undefined ? options.retries : defaultRetries;
 
@@ -259,29 +201,23 @@ export class HttpClient {
         } = options;
 
         const url = this.buildUrl(endpoint, params);
-
-        // Deduplikasi in-flight request untuk GET (Promise Coalescing)
-        // Mencegah duplicate network call jika beberapa komponen memanggil GET yang sama secara bersamaan
         const dedupeKey = deduplicate && isSafe
-            ? `${method}:${url}:${skipAuth ? 'noauth' : (typeof localStorage !== 'undefined' ? localStorage.getItem('adminToken') || '' : '')}`
+            ? `${method}:${url}:${skipAuth ? 'noauth' : hasAdminToken() ? 'auth' : 'guest'}`
             : null;
 
         if (dedupeKey && this.inFlightRequests.has(dedupeKey)) {
             return this.inFlightRequests.get(dedupeKey)! as Promise<T>;
         }
 
-        // Tentukan Idempotency Key jika diminta atau jika request mutating secara eksplisit mengaktifkan retry
         let finalIdempotencyKey: string | undefined;
         if (typeof customIdempotencyKey === 'string' && customIdempotencyKey.trim()) {
             finalIdempotencyKey = customIdempotencyKey;
         } else if (customIdempotencyKey === true || (!isSafe && retries > 0)) {
-            // Auto-generate UUID v4 agar seluruh percobaan retry memiliki key yang persis sama di backend
             finalIdempotencyKey = generateIdempotencyKey();
         }
 
         const headers = this.prepareHeaders(body, customHeaders, skipAuth, finalIdempotencyKey);
 
-        // Siapkan body request
         let formattedBody: BodyInit | null | undefined = body;
         const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
         const isUrlSearchParams = typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams;
@@ -302,7 +238,6 @@ export class HttpClient {
                         timeout
                     );
 
-                    // Retry hanya jika server error transient (502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout)
                     if (response.status === 502 || response.status === 503 || response.status === 504) {
                         if (attempt < retries) {
                             const delay = this.calculateRetryDelay(
@@ -315,7 +250,6 @@ export class HttpClient {
                         }
                     }
 
-                    // Parse respons body
                     let data: any = null;
                     const contentType = response.headers.get('content-type') || '';
                     const isJson = contentType.includes('application/json');
@@ -328,11 +262,9 @@ export class HttpClient {
                         }
                     }
 
-                    // Jika respons gagal (!ok), tangani error & token expired
                     if (!response.ok) {
-                        // Jika 401 Unauthorized (token habis/tidak valid), bersihkan session & arahkan ke login
                         if (response.status === 401 && !skipAuth) {
-                            localStorage.removeItem("adminToken");
+                            clearAdminToken();
 
                             const isOnAdminPage = ADMIN_PATHS.some((path) =>
                                 window.location.pathname.startsWith(path)
@@ -348,12 +280,9 @@ export class HttpClient {
 
                     return data as T;
                 } catch (err: unknown) {
-                    // Jika error adalah ApiError dari respons server (!ok), jangan retry (400, 401, 403, 404, 500)
                     if (err instanceof ApiError && !err.isNetworkError) {
                         throw err;
                     }
-
-                    // Jika error jaringan / timeout dan masih ada kuota retry
                     if (attempt < retries) {
                         const delay = this.calculateRetryDelay(attempt, retryDelay);
                         await new Promise((res) => setTimeout(res, delay));
@@ -364,7 +293,6 @@ export class HttpClient {
                         throw err;
                     }
 
-                    // Habis percobaan retry, bungkus sebagai ApiError Network Error
                     throw ApiError.networkError(err);
                 }
             }
@@ -372,7 +300,6 @@ export class HttpClient {
             throw ApiError.networkError(new Error('Maksimum percobaan request terlampaui.'));
         })();
 
-        // Daftarkan ke in-flight cache jika deduplikasi aktif
         if (dedupeKey) {
             this.inFlightRequests.set(dedupeKey, executionPromise);
             executionPromise.finally(() => {

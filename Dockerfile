@@ -7,13 +7,15 @@
 FROM node:22-slim AS build
 WORKDIR /app
 
-# Build args (diisi saat docker build, nilai default utk dev)
-ARG VITE_API_BASE_URL=http://localhost:3000/api/v1
-ARG VITE_GOOGLE_MAPS_KEY=ISI_API_KEY
-ARG VITE_WHATSAPP_NUMBER=6285156419062
-ARG VITE_MAPS_ORIGIN="Jl Hasan Saban Pancoran Mas Depok"
-# Pilih config nginx: nginx.conf (prod, proxy ke :3000) atau nginx.staging.conf (proxy ke :3001)
-ARG NGINX_CONF=nginx.conf
+# Build args (WAJIB diisi saat docker build via --build-arg, tanpa default:
+# build harus gagal daripada diam-diam menembak localhost di production)
+ARG VITE_API_BASE_URL
+ARG VITE_GOOGLE_MAPS_KEY
+ARG VITE_WHATSAPP_NUMBER
+ARG VITE_MAPS_ORIGIN
+# Pilih template nginx: nginx.conf.template (HTTP, staging & prod) atau nginx.ssl.conf.template (prod HTTPS).
+# Template dirender entrypoint nginx (envsubst) saat container start dari env BACKEND_HOST/BACKEND_PORT.
+ARG NGINX_CONF=nginx.conf.template
 
 # Vite membaca env vars berawalan VITE_ saat build
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
@@ -25,14 +27,15 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
+RUN test -n "$VITE_API_BASE_URL" && test -n "$VITE_WHATSAPP_NUMBER" || (echo "ERROR: --build-arg VITE_API_BASE_URL dan VITE_WHATSAPP_NUMBER wajib diisi untuk build production" && exit 1)
 RUN npm run build
 
 # --- STAGE 2: Serve via nginx ---
 FROM nginx:alpine
 # ARG harus dideklarasikan ulang di stage ini (tidak otomatis diwarisi antar-stage)
-ARG NGINX_CONF=nginx.conf
+ARG NGINX_CONF=nginx.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
-COPY ${NGINX_CONF} /etc/nginx/conf.d/default.conf
+COPY ${NGINX_CONF} /etc/nginx/templates/default.conf.template
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

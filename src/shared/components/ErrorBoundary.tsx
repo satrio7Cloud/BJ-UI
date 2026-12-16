@@ -3,7 +3,6 @@ import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
-  /** Fallback kustom opsional */
   fallback?: React.ReactNode;
 }
 
@@ -12,10 +11,6 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-/**
- * ErrorBoundary global — mencegah layar blank putih saat terjadi error runtime
- * pada komponen anak. Menampilkan UI pemulihan yang ramah pengguna.
- */
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -27,7 +22,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    // Log ke console untuk kebutuhan debugging; bisa diganti ke layanan monitoring.
+    // Log ke console untuk kebutuhan debugging
     console.error("[ErrorBoundary] Terjadi error pada komponen:", error, errorInfo);
   }
 

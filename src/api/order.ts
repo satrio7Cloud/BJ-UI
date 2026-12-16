@@ -54,12 +54,13 @@ export const getOrderDocuments = async (orderId: string): Promise<OrderDocument[
 };
 
 export const createOrderApi = async (
-    data: CreateOrderRequest
+    data: CreateOrderRequest,
+    idempotencyKey?: string
 ): Promise<{ data: { id: string }; message: string; status: string }> => {
     return httpClient.post<{ data: { id: string }; message: string; status: string }>(
         '/orders/customer',
         data,
-        { idempotencyKey: true }
+        { idempotencyKey: idempotencyKey ?? true }
     );
 };
 

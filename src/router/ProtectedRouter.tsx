@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { getAdminToken } from "../api/authToken";
 
 interface ProtectedRouteProps {
   redirectPath?: string;
@@ -7,7 +8,7 @@ interface ProtectedRouteProps {
 export default function ProtectedRouter({
   redirectPath = "/admin",
 }: ProtectedRouteProps) {
-  const token = localStorage.getItem("adminToken");
+  const token = getAdminToken();
   const location = useLocation();
 
   if (!token) {

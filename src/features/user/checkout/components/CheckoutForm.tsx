@@ -524,7 +524,7 @@ export default function CheckoutForm({
           (isWalkIn
             ? "[Metode: Datang Langsung ke Kantor]"
             : `[Metode: ${selectedDeliveryMethod?.method_name || formData.pickup_method}]`),
-      });
+      }, idempotencyKeyRef.current);
 
       const orderId = orderRes.data?.id;
       if (!orderId) throw new Error("Gagal membuat pesanan.");
