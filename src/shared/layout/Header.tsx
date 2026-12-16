@@ -4,7 +4,6 @@ import {
   Phone,
   ChevronDown,
   X,
-  ShieldCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -67,8 +66,12 @@ export default function Header() {
             className="group flex shrink-0 items-center gap-3"
             onClick={() => setOpen(false)}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#092D4B] text-[#F4B817] shadow-md shadow-[#092D4B]/15 transition-all duration-300 group-hover:-rotate-3 group-hover:scale-105">
-              <ShieldCheck className="h-7 w-7" />
+            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white shadow-md shadow-[#092D4B]/15 transition-transform duration-300 group-hover:scale-105">
+              <img
+                src="/logo-bantu-urusin-crop.png"
+                alt="Logo Bantu Urusin STNK"
+                className="h-full w-full object-contain"
+              />
             </div>
 
             <div className="leading-tight">

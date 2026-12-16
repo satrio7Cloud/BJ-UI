@@ -12,6 +12,7 @@ export default function QuickActions() {
   useEffect(() => {
     if (!selectedForm) return;
 
+    document.documentElement.classList.add("service-form-open");
     const previousBodyOverflow = document.body.style.overflow;
     const previousHtmlOverflow = document.documentElement.style.overflow;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -23,6 +24,7 @@ export default function QuickActions() {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      document.documentElement.classList.remove("service-form-open");
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", handleKeyDown);

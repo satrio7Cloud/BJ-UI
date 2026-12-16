@@ -3,7 +3,6 @@ import {
   Calendar,
   MapPin,
   Phone,
-  ShieldCheck,
   ArrowUpRight,
   Clock,
   Car,
@@ -21,8 +20,12 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-3">
             <a href="#beranda" className="mb-6 inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4B817] text-[#092D4B] shadow-lg shadow-black/10">
-                <ShieldCheck className="h-7 w-7" />
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white shadow-lg shadow-black/10">
+                <img
+                  src="/logo-bantu-urusin-crop.png"
+                  alt="Logo Bantu Urusin STNK"
+                  className="h-full w-full object-contain"
+                />
               </div>
 
               <div>
@@ -196,13 +199,6 @@ export default function Footer() {
               Seluruh hak cipta dilindungi.
             </p>
 
-            <a
-              href="#beranda"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-blue-100/60 transition-colors hover:text-[#F4B817]"
-            >
-              Kembali ke atas
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
           </div>
         </div>
       </div>
