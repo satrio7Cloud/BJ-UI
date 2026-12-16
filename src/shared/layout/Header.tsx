@@ -78,9 +78,6 @@ export default function Header() {
               <h1 className="text-[17px] font-black tracking-tight text-[#092D4B] sm:text-xl">
                 BANTU <span className="text-[#D9A400]">URUSIN</span>
               </h1>
-              <p className="mt-1 text-[10px] font-semibold tracking-wide text-slate-500 sm:text-[11px]">
-                Biro Jasa Kendaraanmu
-              </p>
             </div>
           </Link>
 

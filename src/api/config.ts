@@ -40,7 +40,7 @@ export const getPublicAppUrl = (): string => {
     if (typeof window !== 'undefined' && window.location.origin) {
         return window.location.origin;
     }
-    return isDev ? 'http://localhost:5173' : '';
+    return isDev ? '' : '';
 };
 
 

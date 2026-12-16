@@ -12,7 +12,7 @@ export default function Hero() {
   return (
     <section
       id="beranda"
-      className="relative isolate overflow-hidden bg-[#F7FAFC]"
+      className="relative isolate overflow-hidden bg-[#F7FAFC] pb-48"
     >
       {/* Background */}
       <div
