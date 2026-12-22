@@ -1,6 +1,6 @@
 import { getPublicAppUrl } from "../../api/config";
 
-export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "6285156419062";
+export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.trim() ?? "";
 
 /**
  * Normalisasi nomor HP ke format internasional WhatsApp (62xxxxxxxxxxx)
@@ -21,6 +21,7 @@ export const normalizePhoneNumber = (phone: string): string => {
  */
 export const createWhatsappLink = (message?: string, targetNumber = WHATSAPP_NUMBER) => {
   const cleanNumber = normalizePhoneNumber(targetNumber);
+  if (!cleanNumber) return "#";
   const base = `https://wa.me/${cleanNumber}`;
   if (!message) return base;
   return `${base}?text=${encodeURIComponent(message)}`;

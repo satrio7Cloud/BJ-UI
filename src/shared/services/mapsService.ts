@@ -1,10 +1,14 @@
-const ORIGIN = import.meta.env.VITE_MAPS_ORIGIN || "Jl Hasan Saban Pancoran Mas Depok";
+const ORIGIN = import.meta.env.VITE_MAPS_ORIGIN?.trim() ?? "";
 
 export async function getDistance(destination: string): Promise<number | null> {
   try {
     const key = import.meta.env.VITE_GOOGLE_MAPS_KEY;
     if (!key || key === "ISI_API_KEY") {
       console.warn("VITE_GOOGLE_MAPS_KEY is not configured or contains placeholder.");
+      return null;
+    }
+    if (!ORIGIN) {
+      console.warn("VITE_MAPS_ORIGIN is not configured; distance calculation skipped.");
       return null;
     }
 

@@ -35,31 +35,35 @@ export const getOrderDocuments = async (orderId: string): Promise<OrderDocument[
         const listData = await httpClient.get<{ data: OrderDocument[] }>(`/documents/order/${orderId}`);
         const docs: OrderDocument[] = listData.data || [];
 
-        const docsWithUrls = await Promise.all(
+        // Backend sudah menyertakan pre-signed URL pada daftar dokumen; fallback
+        // ke endpoint /documents/:id/url hanya jika URL belum tersedia.
+        await Promise.all(
             docs.map(async (doc) => {
+                if (doc.url) return doc;
                 try {
                     const urlData = await httpClient.get<{ data: { url: string } }>(`/documents/${doc.id}/url`);
                     doc.url = urlData.data?.url;
                 } catch (err) {
-                    console.error("Failed to fetch url for document", doc.id, err);
+                    if (import.meta.env.DEV) console.error("Failed to fetch url for document", doc.id, err);
                 }
                 return doc;
             })
         );
 
-        return docsWithUrls;
+        return docs;
     } catch {
         return [];
     }
 };
 
 export const createOrderApi = async (
-    data: CreateOrderRequest
+    data: CreateOrderRequest,
+    idempotencyKey?: string
 ): Promise<{ data: { id: string }; message: string; status: string }> => {
     return httpClient.post<{ data: { id: string }; message: string; status: string }>(
         '/orders/customer',
         data,
-        { idempotencyKey: true }
+        { idempotencyKey: idempotencyKey ?? true }
     );
 };
 

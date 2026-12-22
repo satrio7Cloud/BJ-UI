@@ -1,0 +1,62 @@
+upstream backend_upstream {
+    server ${BACKEND_HOST}:${BACKEND_PORT};
+    keepalive 32;
+}
+
+# Rate limit per IP: API umum 20 req/detik, login admin 5 req/menit.
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=login_limit:10m rate=5r/m;
+
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    include /etc/nginx/snippets/security-headers.conf;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript application/xml image/svg+xml;
+
+    # SPA routing: semua route fallback ke index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # index.html tidak di-cache agar deploy baru langsung terpakai
+    location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Aset statis di-cache lama (nama file ber-hash)
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+    }
+
+    # Dokumentasi API (Swagger) tidak diekspos lewat frontend
+    location /docs {
+        return 404;
+    }
+
+    # Reverse proxy ke backend (BACKEND_HOST:BACKEND_PORT dari env container)
+    # Catatan: pakai host/IP backend, bukan 127.0.0.1 (di dalam container, 127.0.0.1 = container sendiri)
+    location /api/ {
+        limit_req zone=api_limit burst=50 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+
+    # Proteksi brute force login admin (rate lebih ketat)
+    location ~ ^/api/(?:v\d+/)?admins/login$ {
+        limit_req zone=login_limit burst=3 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+}

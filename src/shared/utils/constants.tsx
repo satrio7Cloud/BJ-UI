@@ -7,7 +7,7 @@
  * Dipakai untuk mendeteksi apakah user sedang berada di area admin
  * (mis. saat menangani 401 Unauthorized di httpClient).
  */
-export const ADMIN_PATHS = ["/dashboard", "/invoice", "/vehicles", "/settings"] as const;
+export const ADMIN_PATHS = ["/dashboard", "/invoice", "/vehicles", "/settings", "/create-order"] as const;
 
 export type AdminPath = (typeof ADMIN_PATHS)[number];
 

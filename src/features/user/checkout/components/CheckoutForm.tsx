@@ -8,6 +8,7 @@ import { getShippingRates, type ShippingRate } from "../../../../api/shipping";
 import { getModels, type VehicleModel } from "../../../../api/vehicle";
 import { useCompanyProfile } from "../../../../shared/hooks/useCompanyProfile";
 import { useDeliveryMethods } from "../../../../shared/hooks/useDeliveryMethods";
+import { validateImageUpload } from "../../../../shared/utils/fileValidation";
 import {
   type CheckoutData,
   type CheckoutFormData,
@@ -126,7 +127,7 @@ export default function CheckoutForm({
         const response = await getModels();
         setModels(response.data);
       } catch (err) {
-        console.error("Gagal memuat model kendaraan:", err);
+        if (import.meta.env.DEV) console.error("Gagal memuat model kendaraan:", err);
       }
     };
     fetchModels();
@@ -235,7 +236,7 @@ export default function CheckoutForm({
             toast.error(notFoundMsg);
           }
         } catch (err: any) {
-          console.error("Gagal memuat ongkos kirim:", err);
+          if (import.meta.env.DEV) console.error("Gagal memuat ongkos kirim:", err);
           setShippingRates([]);
           setSelectedRate(null);
           setSelectedCourierCompany("");
@@ -414,6 +415,22 @@ export default function CheckoutForm({
       return;
     }
 
+    // Validasi ulang berkas sebelum membuat pesanan (jaga-jaga jika state diubah di luar input)
+    if (ktpFile) {
+      const ktpError = validateImageUpload(ktpFile, "Foto KTP");
+      if (ktpError) {
+        toast.error(ktpError);
+        return;
+      }
+    }
+    if (stnkFile) {
+      const stnkError = validateImageUpload(stnkFile, "Foto STNK");
+      if (stnkError) {
+        toast.error(stnkError);
+        return;
+      }
+    }
+
     isSubmittingLockRef.current = true;
     setIsSubmitting(true);
 
@@ -524,7 +541,7 @@ export default function CheckoutForm({
           (isWalkIn
             ? "[Metode: Datang Langsung ke Kantor]"
             : `[Metode: ${selectedDeliveryMethod?.method_name || formData.pickup_method}]`),
-      });
+      }, idempotencyKeyRef.current);
 
       const orderId = orderRes.data?.id;
       if (!orderId) throw new Error("Gagal membuat pesanan.");
@@ -545,7 +562,7 @@ export default function CheckoutForm({
           createdInvoice = invRes.data;
         }
       } catch (invErr: any) {
-        console.warn("Gagal auto-generate invoice saat checkout:", invErr);
+        if (import.meta.env.DEV) console.warn("Gagal auto-generate invoice saat checkout:", invErr);
       }
 
       // Pindahkan ke Langkah 3: Pembayaran Online Midtrans
@@ -555,7 +572,7 @@ export default function CheckoutForm({
       window.scrollTo({ top: 0, behavior: "smooth" });
       toast.success("Pesanan berhasil dibuat! Mengalihkan ke pembayaran...");
     } catch (error: any) {
-      console.error("Kesalahan saat checkout:", error);
+      if (import.meta.env.DEV) console.error("Kesalahan saat checkout:", error);
       toast.error(error.message || "Terjadi kesalahan saat memproses pesanan.");
     } finally {
       setIsSubmitting(false);
