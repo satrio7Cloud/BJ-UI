@@ -21,18 +21,13 @@ import {
 } from "../../../api/invoice";
 import Button from "../../../shared/components/Button";
 import { useCompanyProfile } from "../../../shared/hooks/useCompanyProfile";
+import { ensureSnapLoaded } from "../../../shared/utils/midtrans";
 import {
   createWhatsappLink,
   formatPaymentReceiptMessage,
   WHATSAPP_NUMBER,
 } from "../../../shared/utils/whatsapp";
 import OrderTracking from "./OrderTracking";
-
-declare global {
-  interface Window {
-    snap: any;
-  }
-}
 
 export default function QrisPaymentPage() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -67,7 +62,7 @@ export default function QrisPaymentPage() {
             invoiceData = genRes.data;
           }
         } catch (genErr) {
-          console.warn("Auto generate token pembayaran gagal:", genErr);
+          if (import.meta.env.DEV) console.warn("Auto generate token pembayaran gagal:", genErr);
         }
       }
 
@@ -96,7 +91,7 @@ export default function QrisPaymentPage() {
         setError("Tagihan tidak ditemukan");
       }
     } catch (err: any) {
-      console.error("Gagal mengambil data tagihan:", err);
+      if (import.meta.env.DEV) console.error("Gagal mengambil data tagihan:", err);
       setError(err.message || "Gagal memuat rincian pembayaran.");
     } finally {
       setIsLoading(false);
@@ -134,7 +129,15 @@ export default function QrisPaymentPage() {
       return;
     }
 
-    if (typeof window !== "undefined" && window.snap) {
+    const isSnapLoaded = await ensureSnapLoaded();
+    if (!isSnapLoaded || !window.snap) {
+      toast.error(
+        "Gagal memuat modul pembayaran Midtrans. Silakan periksa koneksi internet Anda lalu coba lagi."
+      );
+      return;
+    }
+
+    if (window.snap) {
       window.snap.pay(token, {
         onSuccess: function (_result: any) {
           toast.success("Pembayaran berhasil! Sedang diproses oleh sistem.");

@@ -24,8 +24,12 @@ export default function Hero() {
         }}
       >
         <img
-          src="/hero-monas.png"
+          src="/hero-monas.webp"
           alt=""
+          width={1600}
+          height={900}
+          fetchPriority="high"
+          decoding="async"
           className="h-full w-full object-cover object-right"
         />
       </div>
@@ -122,8 +126,12 @@ export default function Hero() {
           }}
         >
           <img
-            src="/hero-monas.png"
+            src="/hero-monas.webp"
             alt="Mobil dan sepeda motor dengan latar Monas dan pemandangan Jakarta"
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
             className="h-auto max-h-[360px] w-full object-cover object-right"
           />
         </div>

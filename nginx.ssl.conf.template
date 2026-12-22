@@ -1,10 +1,20 @@
 # Konfigurasi nginx dengan SSL (HTTPS) — untuk production
 # Sertifikat di-mount dari host: /etc/letsencrypt → container (read-only)
 
+upstream backend_upstream {
+    server ${BACKEND_HOST}:${BACKEND_PORT};
+    keepalive 32;
+}
+
+# Rate limit per IP: API umum 20 req/detik, login admin 5 req/menit.
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=login_limit:10m rate=5r/m;
+
 # Redirect HTTP → HTTPS
 server {
     listen 80;
     server_name uruskendaraan.web.id www.uruskendaraan.web.id;
+    server_tokens off;
     return 301 https://$host$request_uri;
 }
 
@@ -12,6 +22,7 @@ server {
     listen 443 ssl;
     http2 on;
     server_name uruskendaraan.web.id www.uruskendaraan.web.id;
+    server_tokens off;
 
     ssl_certificate     /etc/letsencrypt/live/uruskendaraan.web.id/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/uruskendaraan.web.id/privkey.pem;
@@ -19,6 +30,9 @@ server {
 
     root /usr/share/nginx/html;
     index index.html;
+
+    include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/hsts.conf;
 
     gzip on;
     gzip_vary on;
@@ -30,25 +44,37 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
-    # Aset statis di-cache lama
+    # index.html tidak di-cache agar deploy baru langsung terpakai
+    location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
+        include /etc/nginx/snippets/hsts.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Aset statis di-cache lama (nama file ber-hash)
     location /assets/ {
-        expires 30d;
-        add_header Cache-Control "public, immutable";
+        include /etc/nginx/snippets/security-headers.conf;
+        include /etc/nginx/snippets/hsts.conf;
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+    }
+
+    # Dokumentasi API (Swagger) tidak diekspos lewat frontend
+    location /docs {
+        return 404;
     }
 
     # Reverse proxy ke backend (PRODUCTION → port 3000 di HOST)
     location /api/ {
-        proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT};
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        limit_req zone=api_limit burst=50 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/snippets/api-proxy.conf;
     }
 
-    # Swagger docs
-    location /docs/ {
-        proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT}/docs/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
+    # Proteksi brute force login admin (rate lebih ketat)
+    location ~ ^/api/(?:v\d+/)?admins/login$ {
+        limit_req zone=login_limit burst=3 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/snippets/api-proxy.conf;
     }
 }

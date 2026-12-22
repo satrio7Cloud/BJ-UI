@@ -6,16 +6,16 @@ export interface AdminUser {
 }
 
 export interface LoginResponse {
+  status?: string;
   data?: {
-    token: string;
+    user?: AdminUser;
     admin?: AdminUser;
   };
-  token?: string;
   message?: string;
 }
 
 export interface AdminProfileResponse {
+  status?: string;
   data?: AdminUser;
   message?: string;
 }
-

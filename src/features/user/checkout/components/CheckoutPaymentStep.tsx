@@ -21,18 +21,13 @@ import {
   type InvoiceData,
 } from "../../../../api/invoice";
 import Button from "../../../../shared/components/Button";
+import { ensureSnapLoaded } from "../../../../shared/utils/midtrans";
 import {
   createWhatsappLink,
   formatPaymentReceiptMessage,
   WHATSAPP_NUMBER,
 } from "../../../../shared/utils/whatsapp";
 import { type CheckoutData, type CheckoutFormData } from "../types";
-
-declare global {
-  interface Window {
-    snap: any;
-  }
-}
 
 interface CheckoutPaymentStepProps {
   orderId: string;
@@ -88,7 +83,7 @@ export default function CheckoutPaymentStep({
         }
       }
     } catch (err: any) {
-      console.error("Gagal memeriksa invoice:", err);
+      if (import.meta.env.DEV) console.error("Gagal memeriksa invoice:", err);
       if (!silent) {
         toast.error("Gagal memeriksa status pembayaran terbaru.");
       }
@@ -96,33 +91,6 @@ export default function CheckoutPaymentStep({
       setIsLoading(false);
       setIsChecking(false);
     }
-  };
-
-  // Muat snap script jika belum tersedia
-  const ensureSnapLoaded = (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      if (window.snap) {
-        resolve(true);
-        return;
-      }
-
-      const existingScript = document.querySelector(
-        'script[src*="midtrans.com/snap/snap.js"]',
-      );
-      if (existingScript) {
-        existingScript.addEventListener("load", () => resolve(true));
-        existingScript.addEventListener("error", () => resolve(false));
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src = "https://app.midtrans.com/snap/snap.js";
-      script.setAttribute("data-client-key", "Mid-client-At0tGD3z26S11LZa");
-      script.async = true;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
   };
 
   // Buka Pop-up Midtrans Snap
@@ -146,27 +114,24 @@ export default function CheckoutPaymentStep({
 
     try {
       window.snap.pay(token, {
-        onSuccess: function (result: any) {
-          console.log("Snap Success:", result);
+        onSuccess: function () {
           toast.success("Pembayaran berhasil diverifikasi!");
           fetchInvoice(true);
         },
-        onPending: function (result: any) {
-          console.log("Snap Pending:", result);
+        onPending: function () {
           toast("Menunggu penyelesaian pembayaran.", { icon: "⏳" });
           fetchInvoice(true);
         },
         onError: function (result: any) {
-          console.error("Snap Error:", result);
+          if (import.meta.env.DEV) console.error("Snap Error:", result);
           toast.error("Pembayaran gagal atau dibatalkan.");
         },
         onClose: function () {
-          console.log("Snap Modal closed by user");
           fetchInvoice(true);
         },
       });
     } catch (e: any) {
-      console.error("Snap Execution Error:", e);
+      if (import.meta.env.DEV) console.error("Snap Execution Error:", e);
       toast.error("Terjadi kendala saat membuka gerbang pembayaran.");
     } finally {
       setIsOpeningSnap(false);

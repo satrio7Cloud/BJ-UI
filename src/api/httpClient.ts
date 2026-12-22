@@ -1,6 +1,6 @@
 import { ApiError } from './apiError';
 import { API_BASE_URL } from './config';
-import { clearAdminToken, getAdminToken, hasAdminToken } from './authToken';
+import { clearAdminToken } from './authToken';
 import { ADMIN_PATHS } from '../shared/utils/constants';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
@@ -86,18 +86,12 @@ export class HttpClient {
     private prepareHeaders(
         body: any,
         customHeaders?: HeadersInit,
-        skipAuth = false,
         idempotencyKey?: string
     ): Headers {
         const headers = new Headers(customHeaders || {});
 
-        // Inject Authorization token jika ada (lewat modul authToken terpusat)
-        if (!skipAuth && !headers.has('Authorization')) {
-            const token = getAdminToken();
-            if (token) {
-                headers.set('Authorization', `Bearer ${token}`);
-            }
-        }
+        // Autentikasi admin memakai cookie HttpOnly yang dikirim otomatis oleh
+        // browser (credentials: 'include'); tidak ada token yang dibaca JS.
 
         if (idempotencyKey && !headers.has('Idempotency-Key')) {
             headers.set('Idempotency-Key', idempotencyKey);
@@ -158,6 +152,7 @@ export class HttpClient {
 
         try {
             const response = await fetch(url, {
+                credentials: 'include',
                 ...fetchOptions,
                 method,
                 headers,
@@ -202,7 +197,7 @@ export class HttpClient {
 
         const url = this.buildUrl(endpoint, params);
         const dedupeKey = deduplicate && isSafe
-            ? `${method}:${url}:${skipAuth ? 'noauth' : hasAdminToken() ? 'auth' : 'guest'}`
+            ? `${method}:${url}:${skipAuth ? 'noauth' : 'cookie'}`
             : null;
 
         if (dedupeKey && this.inFlightRequests.has(dedupeKey)) {
@@ -216,7 +211,7 @@ export class HttpClient {
             finalIdempotencyKey = generateIdempotencyKey();
         }
 
-        const headers = this.prepareHeaders(body, customHeaders, skipAuth, finalIdempotencyKey);
+        const headers = this.prepareHeaders(body, customHeaders, finalIdempotencyKey);
 
         let formattedBody: BodyInit | null | undefined = body;
         const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;

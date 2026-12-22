@@ -16,6 +16,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { createOrderKTL } from "../../../../api/order";
 import Button from "../../../../shared/components/Button";
+import { validateDocumentUpload } from "../../../../shared/utils/fileValidation";
 
 interface CetakKtlSectionProps {
   compact?: boolean;
@@ -56,6 +57,12 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
 
     if (!buktiKtlFile) {
       toast.error("Bukti KTL/STNK harus dilampirkan");
+      return;
+    }
+
+    const fileError = validateDocumentUpload(buktiKtlFile, "Bukti KTL/STNK");
+    if (fileError) {
+      toast.error(fileError);
       return;
     }
 
@@ -403,10 +410,22 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
 
                     <input
                       type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) =>
-                        setBuktiKtlFile(e.target.files?.[0] || null)
-                      }
+                      accept="image/jpeg,image/png,application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) {
+                          setBuktiKtlFile(null);
+                          return;
+                        }
+                        const error = validateDocumentUpload(file, "Bukti KTL/STNK");
+                        if (error) {
+                          toast.error(error);
+                          e.target.value = "";
+                          setBuktiKtlFile(null);
+                          return;
+                        }
+                        setBuktiKtlFile(file);
+                      }}
                       className="w-full cursor-pointer text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#092D4B] file:px-4 file:py-2.5 file:text-xs file:font-bold file:text-white file:transition-colors hover:file:bg-[#12466D]"
                       required
                     />

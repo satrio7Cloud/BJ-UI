@@ -14,7 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getServices, type ApiService } from "../../../api/services";
-import heroImg from "../../../assets/hero.png";
+import heroImg from "../../../assets/hero.webp";
 import Footer from "../../../shared/layout/Footer";
 import Header from "../../../shared/layout/Header";
 import ServiceCardItem from "./components/ServiceCardItem";
@@ -118,6 +118,10 @@ export default function ServicesPage() {
             <img
               src={heroImg}
               alt="Car Banner Outline"
+              width={1280}
+              height={720}
+              loading="lazy"
+              decoding="async"
               className="absolute right-0 bottom-0 top-0 h-full w-[45%] object-cover pointer-events-none opacity-20 mix-blend-overlay hidden md:block"
             />
 

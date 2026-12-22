@@ -97,10 +97,22 @@ npm install
 ```
 
 ### 3. Konfigurasi Environment
-Salin atau buat file `.env` pada root project:
+Salin atau buat file `.env` pada root project (lihat `.env.example`):
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api/v1
+VITE_MIDTRANS_CLIENT_KEY=Mid-client-xxxx
 ```
+
+Untuk build Docker production, argumen wajib:
+```bash
+docker build \
+  --build-arg VITE_API_BASE_URL=https://domain-anda/api/v1 \
+  --build-arg VITE_WHATSAPP_NUMBER=62812xxxx \
+  --build-arg VITE_MIDTRANS_CLIENT_KEY=Mid-client-xxxx \
+  --build-arg NGINX_CONF=nginx.ssl.conf.template \
+  -t bj-ui:production .
+```
+Template nginx membutuhkan env `BACKEND_HOST` dan `BACKEND_PORT` saat container dijalankan.
 
 ### 4. Perintah yang Tersedia (NPM Scripts)
 

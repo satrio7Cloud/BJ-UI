@@ -25,7 +25,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             const notifs = await getUnreadNotifications();
             setPendingNotifs(notifs.length);
         } catch (err) {
-            console.error("Failed to fetch notifications", err);
+            if (import.meta.env.DEV) console.error("Failed to fetch notifications", err);
         }
     };
 
@@ -37,7 +37,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     setProfile(res.data);
                 }
             } catch (err) {
-                console.error("Failed to load profile", err);
+                if (import.meta.env.DEV) console.error("Failed to load profile", err);
                 clearAdminToken();
                 navigate('/admin', { replace: true });
                 return;
@@ -60,7 +60,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             clearAdminToken();
             toast.success('Berhasil logout');
             navigate('/admin', { replace: true });
-        } catch (error) {
+        } catch {
             toast.error('Gagal logout');
         }
     };

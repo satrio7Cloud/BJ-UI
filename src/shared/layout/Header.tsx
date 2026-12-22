@@ -70,6 +70,9 @@ export default function Header() {
               <img
                 src="/logo-us.png"
                 alt="Logo Bantu Urusin STNK"
+                width={256}
+                height={256}
+                decoding="async"
                 className="h-full w-full object-contain"
               />
             </div>

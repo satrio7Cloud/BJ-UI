@@ -1,41 +1,25 @@
+/**
+ * Sesi admin sekarang disimpan di cookie HttpOnly yang diatur backend
+ * (tidak dapat dibaca/ditulis oleh JavaScript).
+ *
+ * File ini hanya menyediakan pembersihan token lama yang sempat tersimpan
+ * di localStorage/sessionStorage sebelum migrasi ke cookie.
+ */
+const LEGACY_TOKEN_KEY = 'adminToken';
 
-const TOKEN_KEY = 'adminToken';
-
-const warnedOperations = new Set<string>();
-
-function warnOnce(operation: string, error: unknown): void {
-    if (!import.meta.env.DEV || warnedOperations.has(operation)) return;
-    warnedOperations.add(operation);
-    console.warn(`[authToken] ${operation} gagal:`, error);
-}
-
-export function getAdminToken(): string | null {
+function removeFrom(storage: Storage): void {
     try {
-        return localStorage.getItem(TOKEN_KEY);
-    } catch (error) {
-        warnOnce('getAdminToken', error);
-        return null;
+        storage.removeItem(LEGACY_TOKEN_KEY);
+    } catch {
+        // Storage dapat diblokir (mode privat/izin browser); abaikan.
     }
 }
 
-export function setAdminToken(token: string): boolean {
-    try {
-        localStorage.setItem(TOKEN_KEY, token);
-        return true;
-    } catch (error) {
-        warnOnce('setAdminToken', error);
-        return false;
-    }
-}
-
+/** Menghapus token lama dari kedua storage browser. */
 export function clearAdminToken(): void {
-    try {
-        localStorage.removeItem(TOKEN_KEY);
-    } catch (error) {
-        warnOnce('clearAdminToken', error);
-    }
+    if (typeof window === 'undefined') return;
+    removeFrom(localStorage);
+    removeFrom(sessionStorage);
 }
 
-export function hasAdminToken(): boolean {
-    return !!getAdminToken();
-}
+export const clearLegacyAdminToken = clearAdminToken;

@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../../../../api/apiError";
-import { loginAdmin } from "../../../../api/auth";
-import { getAdminToken, setAdminToken } from "../../../../api/authToken";
+import { getAdminProfile, loginAdmin } from "../../../../api/auth";
+import { clearAdminToken } from "../../../../api/authToken";
 
 export function useAdminLogin() {
     const [email, setEmail] = useState("");
@@ -13,12 +13,24 @@ export function useAdminLogin() {
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
-    // Redirect jika sudah login
+    // Bersihkan token lama dan cek sesi aktif lewat cookie HttpOnly.
     useEffect(() => {
-        const token = getAdminToken();
-        if (token) {
-            navigate("/dashboard", { replace: true });
-        }
+        let cancelled = false;
+        clearAdminToken();
+
+        getAdminProfile({ skipAuth: true })
+            .then((res) => {
+                if (!cancelled && res?.data) {
+                    navigate("/dashboard", { replace: true });
+                }
+            })
+            .catch(() => {
+                // Belum login / sesi berakhir: tetap di halaman login.
+            });
+
+        return () => {
+            cancelled = true;
+        };
     }, [navigate]);
 
     const handleLogin = async (e: FormEvent) => {
@@ -26,16 +38,7 @@ export function useAdminLogin() {
         setIsLoading(true);
 
         try {
-            const data = await loginAdmin(email, password);
-            const token = data.data?.token || data.token;
-
-            if (token) {
-                const saved = setAdminToken(token);
-                if (!saved) {
-                    toast.error("Login berhasil, tetapi sesi gagal disimpan di browser. Periksa pengaturan penyimpanan browser lalu coba lagi.");
-                    return;
-                }
-            }
+            await loginAdmin(email, password, rememberMe);
 
             toast.success("Login Berhasil!");
             navigate("/dashboard");

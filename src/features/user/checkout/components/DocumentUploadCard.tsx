@@ -1,4 +1,6 @@
 import { FileText, User } from "lucide-react";
+import toast from "react-hot-toast";
+import { validateImageUpload } from "../../../../shared/utils/fileValidation";
 
 interface DocumentUploadCardProps {
   ktpFile: File | null;
@@ -13,6 +15,23 @@ export default function DocumentUploadCard({
   stnkFile,
   setStnkFile,
 }: DocumentUploadCardProps) {
+  const handleSelectFile = (
+    file: File | undefined,
+    label: string,
+    setter: (file: File | null) => void,
+    input: HTMLInputElement
+  ) => {
+    if (!file) return;
+    const error = validateImageUpload(file, label);
+    if (error) {
+      toast.error(error);
+      input.value = "";
+      setter(null);
+      return;
+    }
+    setter(file);
+  };
+
   return (
     <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
       <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
@@ -27,9 +46,12 @@ export default function DocumentUploadCard({
             id="ktpUpload"
             className="hidden"
             onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                setKtpFile(e.target.files[0]);
-              }
+              handleSelectFile(
+                e.target.files?.[0],
+                "Foto KTP",
+                setKtpFile,
+                e.target
+              );
             }}
           />
           <label
@@ -57,9 +79,12 @@ export default function DocumentUploadCard({
             id="stnkUpload"
             className="hidden"
             onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                setStnkFile(e.target.files[0]);
-              }
+              handleSelectFile(
+                e.target.files?.[0],
+                "Foto STNK",
+                setStnkFile,
+                e.target
+              );
             }}
           />
           <label

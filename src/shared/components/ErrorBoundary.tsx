@@ -22,8 +22,10 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    // Log ke console untuk kebutuhan debugging
-    console.error("[ErrorBoundary] Terjadi error pada komponen:", error, errorInfo);
+    // Detail error hanya dicatat saat development agar tidak bocor di production.
+    if (import.meta.env.DEV) {
+      console.error("[ErrorBoundary] Terjadi error pada komponen:", error, errorInfo);
+    }
   }
 
   private handleReload = (): void => {
@@ -62,7 +64,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             atau kembali ke beranda.
           </p>
 
-          {this.state.error?.message && (
+          {import.meta.env.DEV && this.state.error?.message && (
             <pre className="mt-4 max-h-32 overflow-auto rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-left text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 whitespace-pre-wrap break-words">
               {this.state.error.message}
             </pre>

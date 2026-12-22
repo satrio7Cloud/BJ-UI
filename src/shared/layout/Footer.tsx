@@ -24,6 +24,10 @@ export default function Footer() {
                 <img
                   src="/logo-bantu-urusin-crop.png"
                   alt="Logo Bantu Urusin STNK"
+                  width={200}
+                  height={200}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-contain"
                 />
               </div>
