@@ -21,8 +21,8 @@ export default function OrderTracking({ orderId }: Props) {
           setActivity(res.data);
         }
       } catch (err: any) {
-        console.error(err);
-        setError(err.message || "Gagal memuat status pelacakan pesanan.");
+        if (import.meta.env.DEV) console.error(err);
+        setError("Gagal memuat status pelacakan pesanan.");
       } finally {
         setIsLoading(false);
       }

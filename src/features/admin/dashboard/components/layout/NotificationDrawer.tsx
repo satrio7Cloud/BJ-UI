@@ -39,7 +39,7 @@ export default function NotificationDrawer({
       setNotifications(data);
       onReadCountUpdate(data.length);
     } catch (error) {
-      console.error("Failed to fetch notifications:", error);
+      if (import.meta.env.DEV) console.error("Failed to fetch notifications:", error);
       toast.error("Gagal memuat notifikasi");
     } finally {
       setIsLoading(false);
@@ -53,7 +53,7 @@ export default function NotificationDrawer({
       onReadCountUpdate(Math.max(0, notifications.length - 1));
       window.dispatchEvent(new Event("orderUpdated"));
     } catch (error) {
-      console.error("Gagal menandai telah dibaca:", error);
+      if (import.meta.env.DEV) console.error("Gagal menandai telah dibaca:", error);
     }
 
     setSelectedNotification(notif);

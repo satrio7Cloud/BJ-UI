@@ -46,10 +46,12 @@ export function useCompanyProfile() {
                     }
                     return null;
                 } catch (err: any) {
-                    console.warn(
-                        "Gagal mengambil profil kantor dari backend, menggunakan data default:",
-                        err?.message || err
-                    );
+                    if (import.meta.env.DEV) {
+                        console.warn(
+                            "Gagal mengambil profil kantor dari backend, menggunakan data default:",
+                            err?.message || err
+                        );
+                    }
                     throw err;
                 } finally {
                     cachedPromise = null;

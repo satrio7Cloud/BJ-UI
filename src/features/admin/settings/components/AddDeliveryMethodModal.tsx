@@ -96,7 +96,7 @@ export default function AddDeliveryMethodModal({
       onSuccess();
       onClose();
     } catch (err: any) {
-      console.error("Gagal menambahkan metode pengantaran:", err);
+      if (import.meta.env.DEV) console.error("Gagal menambahkan metode pengantaran:", err);
       toast.error(err?.message || "Gagal menyimpan metode pengantaran");
     } finally {
       setIsSubmitting(false);

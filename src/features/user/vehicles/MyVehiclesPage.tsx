@@ -48,7 +48,7 @@ export default function MyVehiclesPage() {
         if (brandRes?.data) setBrands(brandRes.data);
         if (modelRes?.data) setModels(modelRes.data);
       } catch (err) {
-        console.error("Gagal memuat master data kendaraan", err);
+        if (import.meta.env.DEV) console.error("Gagal memuat master data kendaraan", err);
       }
     };
     loadMasterData();

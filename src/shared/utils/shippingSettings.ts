@@ -82,7 +82,7 @@ export function saveShippingSettings(settings: ShippingSettings): void {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
         window.dispatchEvent(new CustomEvent(EVENT_KEY, { detail: settings }));
     } catch (err) {
-        console.error("Gagal menyimpan shipping settings:", err);
+        if (import.meta.env.DEV) console.error("Gagal menyimpan shipping settings:", err);
     }
 }
 
@@ -118,7 +118,7 @@ export function useShippingSettings() {
                     });
                 }
             } catch (err) {
-                console.warn("Menggunakan pengaturan shipping lokal/cached:", err);
+                if (import.meta.env.DEV) console.warn("Menggunakan pengaturan shipping lokal/cached:", err);
             } finally {
                 if (isMounted) setIsFetchingBackend(false);
             }

@@ -35,8 +35,8 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                 setStatus(res.data.status || "Pending");
             }
         } catch (err: any) {
-            console.error(err);
-            setError(err.message || "Gagal memuat log aktivitas");
+            if (import.meta.env.DEV) console.error(err);
+            setError("Gagal memuat log aktivitas");
         } finally {
             setIsLoading(false);
         }
@@ -51,7 +51,9 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                 .then(docs => {
                     setDocuments(docs || []);
                 })
-                .catch(err => console.error("Failed to fetch documents", err))
+                .catch(err => {
+                    if (import.meta.env.DEV) console.error("Failed to fetch documents", err);
+                })
                 .finally(() => setIsDocLoading(false));
 
             getInvoiceByOrderId(orderId)
@@ -60,7 +62,7 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                 })
                 .catch(err => {
                     // It's normal if invoice doesn't exist yet (404/400)
-                    console.log("Invoice not generated yet", err);
+                    if (import.meta.env.DEV) console.log("Invoice not generated yet", err);
                 });
         }
     }, [orderId]);

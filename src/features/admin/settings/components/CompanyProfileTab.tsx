@@ -42,7 +42,7 @@ export default function CompanyProfileTab() {
         setOriginalData(res.data);
       }
     } catch (err: any) {
-      console.warn("Gagal memuat profil kantor:", err);
+      if (import.meta.env.DEV) console.warn("Gagal memuat profil kantor:", err);
       toast.error(
         "Gagal memuat profil kantor dari server, menampilkan data default.",
       );
@@ -125,7 +125,7 @@ export default function CompanyProfileTab() {
       clearCompanyProfileCache();
       toast.success("Profil kantor & titik logistik berhasil diperbarui!");
     } catch (err: any) {
-      console.error("Gagal menyimpan profil kantor:", err);
+      if (import.meta.env.DEV) console.error("Gagal menyimpan profil kantor:", err);
       toast.error(err?.message || "Gagal menyimpan perubahan ke server.");
     } finally {
       setIsSaving(false);

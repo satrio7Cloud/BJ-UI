@@ -121,7 +121,7 @@ export default function ShippingSettingsTab() {
           setCourierCatalog(grouped);
         }
       } catch (err: any) {
-        console.error("Gagal memuat katalog kurir admin dari backend:", err);
+        if (import.meta.env.DEV) console.error("Gagal memuat katalog kurir admin dari backend:", err);
         toast.error("Gagal memuat katalog kurir dari backend");
       } finally {
         setIsLoadingCatalog(false);
@@ -376,7 +376,7 @@ export default function ShippingSettingsTab() {
 
       toast.success(res?.message || "Pengaturan pengiriman berhasil disimpan");
     } catch (err: any) {
-      console.error("Gagal simpan shipping settings:", err);
+      if (import.meta.env.DEV) console.error("Gagal simpan shipping settings:", err);
       updateSettings(formData);
       toast.error(
         err?.message ||

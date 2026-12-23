@@ -21,7 +21,7 @@ export function useInvoices() {
                 setInvoices(res.data);
             }
         } catch (err: unknown) {
-            console.error("Failed to load invoices", err);
+            if (import.meta.env.DEV) console.error("Failed to load invoices", err);
             const msg = err instanceof Error ? err.message : "Gagal memuat data tagihan.";
             setError(msg);
             toast.error(msg);

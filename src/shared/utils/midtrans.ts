@@ -53,7 +53,7 @@ export function ensureSnapLoaded(): Promise<boolean> {
 
   const clientKey = getMidtransClientKey();
   if (!clientKey) {
-    console.warn("[Midtrans] VITE_MIDTRANS_CLIENT_KEY belum dikonfigurasi.");
+    if (import.meta.env.DEV) console.warn("[Midtrans] VITE_MIDTRANS_CLIENT_KEY belum dikonfigurasi.");
     return Promise.resolve(false);
   }
 

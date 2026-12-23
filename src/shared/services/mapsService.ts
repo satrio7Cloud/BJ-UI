@@ -4,11 +4,11 @@ export async function getDistance(destination: string): Promise<number | null> {
   try {
     const key = import.meta.env.VITE_GOOGLE_MAPS_KEY;
     if (!key || key === "ISI_API_KEY") {
-      console.warn("VITE_GOOGLE_MAPS_KEY is not configured or contains placeholder.");
+      if (import.meta.env.DEV) console.warn("VITE_GOOGLE_MAPS_KEY is not configured or contains placeholder.");
       return null;
     }
     if (!ORIGIN) {
-      console.warn("VITE_MAPS_ORIGIN is not configured; distance calculation skipped.");
+      if (import.meta.env.DEV) console.warn("VITE_MAPS_ORIGIN is not configured; distance calculation skipped.");
       return null;
     }
 
@@ -41,7 +41,7 @@ export async function getDistance(destination: string): Promise<number | null> {
 
     return meters / 1000; // KM
   } catch (error) {
-    console.error("Failed to calculate distance:", error);
+    if (import.meta.env.DEV) console.error("Failed to calculate distance:", error);
     return null;
   }
 }

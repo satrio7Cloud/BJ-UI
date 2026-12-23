@@ -21,8 +21,8 @@ export function useDeliveryMethods(isAdmin: boolean = false) {
         setDeliveryMethods([]);
       }
     } catch (err: any) {
-      console.error("Gagal memuat metode pengantaran dari backend:", err);
-      setError(err?.message || "Gagal memuat metode pengantaran");
+      if (import.meta.env.DEV) console.error("Failed to load", err);
+      setError(err?.message || "Failed to load");
       setDeliveryMethods([]);
     } finally {
       setIsLoading(false);

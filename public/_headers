@@ -1,0 +1,17 @@
+# Header keamanan untuk deployment Cloudflare Workers (static assets).
+# File ini otomatis disalin Vite dari public/ ke dist/_headers dan dibaca
+# Cloudflare saat deploy. Padanan dari nginx-security-headers.conf + nginx-hsts.conf.
+#
+# Catatan CSP:
+# - script-src 'self' + Midtrans Snap (dimuat on-demand dari app.midtrans.com)
+# - connect-src 'self' + Midtrans + Google Maps Distance Matrix
+#   Jika VITE_API_BASE_URL memakai origin lain, tambahkan origin API tersebut.
+# - HSTS aman dikirim karena situs di-serve via HTTPS oleh Cloudflare.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://app.midtrans.com https://*.midtrans.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://app.midtrans.com https://*.midtrans.com https://maps.googleapis.com; frame-src https://app.midtrans.com https://*.midtrans.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; worker-src 'self' blob:

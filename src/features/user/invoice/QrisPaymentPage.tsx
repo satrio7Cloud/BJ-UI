@@ -92,7 +92,7 @@ export default function QrisPaymentPage() {
       }
     } catch (err: any) {
       if (import.meta.env.DEV) console.error("Gagal mengambil data tagihan:", err);
-      setError(err.message || "Gagal memuat rincian pembayaran.");
+      setError("Gagal memuat rincian pembayaran. Silakan coba lagi.");
     } finally {
       setIsLoading(false);
       setIsChecking(false);
@@ -117,7 +117,8 @@ export default function QrisPaymentPage() {
           return;
         }
       } catch (err: any) {
-        toast.error(err.message || "Gagal membuat sesi pembayaran Midtrans.");
+        if (import.meta.env.DEV) console.error("Gagal membuat sesi pembayaran Midtrans:", err);
+        toast.error("Gagal membuat sesi pembayaran Midtrans.");
         return;
       } finally {
         setIsChecking(false);

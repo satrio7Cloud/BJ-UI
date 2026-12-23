@@ -21,7 +21,7 @@ export function useInvoiceTable(itemsPerPage = 5) {
                 setTotalItems(res.meta?.total || 0);
             }
         } catch (err: unknown) {
-            console.error("Failed to fetch invoices", err);
+            if (import.meta.env.DEV) console.error("Failed to fetch invoices", err);
             const msg = err instanceof Error ? err.message : "Gagal memuat invoice";
             setError(msg);
             toast.error(msg);

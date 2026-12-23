@@ -92,7 +92,7 @@ export default function EditDeliveryMethodModal({
       onSuccess();
       onClose();
     } catch (err: any) {
-      console.error("Gagal memperbarui metode pengantaran:", err);
+      if (import.meta.env.DEV) console.error("Gagal memperbarui metode pengantaran:", err);
       toast.error(err?.message || "Gagal memperbarui metode pengantaran");
     } finally {
       setIsSubmitting(false);

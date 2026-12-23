@@ -49,7 +49,7 @@ export class HttpClient {
                 return API_BASE_URL.replace(/\/+$/, '');
             }
         } catch {
-            console.warn('API_BASE_URL is not defined');
+            if (import.meta.env.DEV) console.warn('API_BASE_URL is not defined');
         }
 
         const envUrl = import.meta.env.VITE_API_BASE_URL || '';
