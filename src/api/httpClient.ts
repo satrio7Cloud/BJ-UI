@@ -2,6 +2,7 @@ import { ApiError } from './apiError';
 import { API_BASE_URL } from './config';
 import { clearAdminToken } from './authToken';
 import { ADMIN_PATHS } from '../shared/utils/constants';
+import { reportError } from '../shared/utils/errorReporting';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
 
@@ -276,6 +277,14 @@ export class HttpClient {
                     return data as T;
                 } catch (err: unknown) {
                     if (err instanceof ApiError && !err.isNetworkError) {
+                        if (err.status >= 500) {
+                            reportError(err, {
+                                source: 'api',
+                                method,
+                                endpoint,
+                                status: err.status,
+                            });
+                        }
                         throw err;
                     }
                     if (attempt < retries) {
@@ -285,10 +294,27 @@ export class HttpClient {
                     }
 
                     if (err instanceof ApiError) {
+                        if (!fetchOptions.signal?.aborted) {
+                            reportError(err, {
+                                source: 'api',
+                                method,
+                                endpoint,
+                                status: err.status,
+                            });
+                        }
                         throw err;
                     }
 
-                    throw ApiError.networkError(err);
+                    const apiError = ApiError.networkError(err);
+                    if (!fetchOptions.signal?.aborted) {
+                        reportError(apiError, {
+                            source: 'api',
+                            method,
+                            endpoint,
+                            status: 0,
+                        });
+                    }
+                    throw apiError;
                 }
             }
 

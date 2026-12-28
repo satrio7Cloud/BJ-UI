@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom";
+import { RouteErrorBoundary } from "../../../shared/components/ErrorBoundary";
 
 export default function UserLayout() {
   return (
@@ -27,7 +28,9 @@ export default function UserLayout() {
 
       {/* Page Content Container */}
       <div className="relative z-10 flex flex-col min-h-screen">
-        <Outlet />
+        <RouteErrorBoundary scope="user-layout">
+          <Outlet />
+        </RouteErrorBoundary>
       </div>
     </div>
   );
