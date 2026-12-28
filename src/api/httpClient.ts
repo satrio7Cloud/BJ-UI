@@ -7,7 +7,7 @@ import { reportError } from '../shared/utils/errorReporting';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS';
 
 export interface RequestOptions extends Omit<RequestInit, 'body' | 'method'> {
-    body?: any;
+    body?: unknown;
     params?: Record<string, string | number | boolean | undefined | null>;
     retries?: number;
     retryDelay?: number;
@@ -32,7 +32,7 @@ const IDEMPOTENT_METHODS: ReadonlySet<HttpMethod> = new Set(['GET', 'HEAD', 'OPT
 
 export class HttpClient {
     private customBaseUrl?: string;
-    private inFlightRequests = new Map<string, Promise<any>>();
+    private inFlightRequests = new Map<string, Promise<unknown>>();
 
     constructor(baseUrl?: string) {
         if (baseUrl) {
@@ -85,7 +85,7 @@ export class HttpClient {
     }
 
     private prepareHeaders(
-        body: any,
+        body: unknown,
         customHeaders?: HeadersInit,
         idempotencyKey?: string
     ): Headers {
@@ -161,7 +161,7 @@ export class HttpClient {
                 signal: controller.signal,
             });
             return response;
-        } catch (error: any) {
+        } catch (error: unknown) {
             if (isTimedOut) {
                 throw ApiError.networkError(new Error(`Request timeout (${timeoutMs}ms) ke ${url}`));
             }
@@ -174,7 +174,7 @@ export class HttpClient {
         }
     }
 
-    public async request<T = any>(
+    public async request<T = unknown>(
         endpoint: string,
         method: HttpMethod,
         options: RequestOptions = {}
@@ -214,7 +214,7 @@ export class HttpClient {
 
         const headers = this.prepareHeaders(body, customHeaders, finalIdempotencyKey);
 
-        let formattedBody: BodyInit | null | undefined = body;
+        let formattedBody = body as BodyInit | null | undefined;
         const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
         const isUrlSearchParams = typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams;
 
@@ -246,7 +246,7 @@ export class HttpClient {
                         }
                     }
 
-                    let data: any = null;
+                    let data: unknown = null;
                     const contentType = response.headers.get('content-type') || '';
                     const isJson = contentType.includes('application/json');
 
@@ -332,27 +332,27 @@ export class HttpClient {
     }
 
     /** HTTP GET */
-    public get<T = any>(endpoint: string, options?: RequestOptions): Promise<T> {
+    public get<T = unknown>(endpoint: string, options?: RequestOptions): Promise<T> {
         return this.request<T>(endpoint, 'GET', options);
     }
 
     /** HTTP POST */
-    public post<T = any>(endpoint: string, body?: any, options?: RequestOptions): Promise<T> {
+    public post<T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
         return this.request<T>(endpoint, 'POST', { ...options, body });
     }
 
     /** HTTP PUT */
-    public put<T = any>(endpoint: string, body?: any, options?: RequestOptions): Promise<T> {
+    public put<T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
         return this.request<T>(endpoint, 'PUT', { ...options, body });
     }
 
     /** HTTP PATCH */
-    public patch<T = any>(endpoint: string, body?: any, options?: RequestOptions): Promise<T> {
+    public patch<T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
         return this.request<T>(endpoint, 'PATCH', { ...options, body });
     }
 
     /** HTTP DELETE */
-    public delete<T = any>(endpoint: string, options?: RequestOptions): Promise<T> {
+    public delete<T = unknown>(endpoint: string, options?: RequestOptions): Promise<T> {
         return this.request<T>(endpoint, 'DELETE', options);
     }
 }

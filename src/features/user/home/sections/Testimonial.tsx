@@ -53,34 +53,29 @@ const testimonials = [
   },
 ];
 
+function getItemsPerSlide(): number {
+  if (typeof window === "undefined") return 3;
+  if (window.innerWidth < 768) return 1;
+  if (window.innerWidth < 1024) return 2;
+  return 3;
+}
+
 export default function Testimonials() {
-  const [itemsPerSlide, setItemsPerSlide] = useState(3);
+  const [itemsPerSlide, setItemsPerSlide] = useState(getItemsPerSlide);
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setItemsPerSlide(1);
-      } else if (window.innerWidth < 1024) {
-        setItemsPerSlide(2);
-      } else {
-        setItemsPerSlide(3);
-      }
+      setItemsPerSlide(getItemsPerSlide());
     };
 
-    handleResize();
     window.addEventListener("resize", handleResize);
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const totalSlides = Math.ceil(testimonials.length / itemsPerSlide);
-
-  useEffect(() => {
-    if (currentSlide >= totalSlides) {
-      setCurrentSlide(0);
-    }
-  }, [totalSlides, currentSlide]);
+  const activeSlide = totalSlides > 0 ? currentSlide % totalSlides : 0;
 
   useEffect(() => {
     if (totalSlides <= 1) return;
@@ -93,11 +88,11 @@ export default function Testimonials() {
   }, [totalSlides]);
 
   const handlePrev = () => {
-    setCurrentSlide((prev) => (prev === 0 ? totalSlides - 1 : prev - 1));
+    setCurrentSlide(activeSlide === 0 ? totalSlides - 1 : activeSlide - 1);
   };
 
   const handleNext = () => {
-    setCurrentSlide((prev) => (prev + 1) % totalSlides);
+    setCurrentSlide((activeSlide + 1) % totalSlides);
   };
 
   return (
@@ -136,7 +131,7 @@ export default function Testimonials() {
           <div
             className="flex transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
             style={{
-              transform: `translateX(-${currentSlide * 100}%)`,
+              transform: `translateX(-${activeSlide * 100}%)`,
             }}
           >
             {Array.from({ length: totalSlides }).map((_, slideIndex) => (
@@ -233,12 +228,12 @@ export default function Testimonials() {
                   key={idx}
                   onClick={() => setCurrentSlide(idx)}
                   className={`h-2 rounded-full transition-all duration-300 ${
-                    currentSlide === idx
+                    activeSlide === idx
                       ? "w-8 bg-[#092D4B]"
                       : "w-2 bg-slate-300 hover:bg-[#F4B817]"
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
-                  aria-current={currentSlide === idx ? "true" : undefined}
+                  aria-current={activeSlide === idx ? "true" : undefined}
                 />
               ))}
             </div>

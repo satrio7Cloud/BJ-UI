@@ -45,11 +45,11 @@ export function useCompanyProfile() {
                         return res.data;
                     }
                     return null;
-                } catch (err: any) {
+                } catch (err: unknown) {
                     if (import.meta.env.DEV) {
                         console.warn(
                             "Gagal mengambil profil kantor dari backend, menggunakan data default:",
-                            err?.message || err
+                            err instanceof Error ? err.message : err
                         );
                     }
                     throw err;
@@ -66,8 +66,8 @@ export function useCompanyProfile() {
                 setProfile(data);
                 setError(null);
             }
-        } catch (err: any) {
-            setError(err?.message || "Gagal memuat profil kantor");
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : "Gagal memuat profil kantor");
         } finally {
             setIsLoading(false);
         }

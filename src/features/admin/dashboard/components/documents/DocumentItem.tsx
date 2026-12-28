@@ -1,7 +1,13 @@
 import { FileText, Clock, CheckCircle, AlertTriangle } from "lucide-react";
 
 type Props = {
-  data: any;
+  data: {
+    title: string;
+    status: string;
+    category: string;
+    progress: number;
+    updatedAt: string;
+  };
   active: boolean;
   onClick: () => void;
 };

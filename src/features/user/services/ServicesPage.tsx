@@ -56,8 +56,11 @@ export default function ServicesPage() {
       .then((response) => {
         if (isMounted) setServices(response.data || []);
       })
-      .catch((err: any) => {
-        if (isMounted) setError(err.message || "Gagal memuat layanan");
+      .catch((err: unknown) => {
+        if (isMounted)
+          setError(
+            err instanceof Error ? err.message : "Gagal memuat layanan",
+          );
       })
       .finally(() => {
         if (isMounted) setLoading(false);

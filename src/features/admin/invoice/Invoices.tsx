@@ -177,7 +177,7 @@ export default function Invoices() {
                     </td>
 
                     <td className="p-3">
-                      <InvoiceStatusBadge status={mappedStatus as any} />
+                      <InvoiceStatusBadge status={mappedStatus} />
                     </td>
 
                     <td ref={actionRef} className="p-3 text-right relative">

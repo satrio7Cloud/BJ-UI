@@ -91,9 +91,13 @@ export default function EditDeliveryMethodModal({
       toast.success(res?.message || "Metode pengantaran berhasil diperbarui");
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Gagal memperbarui metode pengantaran:", err);
-      toast.error(err?.message || "Gagal memperbarui metode pengantaran");
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Gagal memperbarui metode pengantaran",
+      );
     } finally {
       setIsSubmitting(false);
     }

@@ -1,4 +1,9 @@
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import type { ApiService } from "../../../../api/services";
 import type { ServiceLevel } from "../types";
 
@@ -21,46 +26,68 @@ export function useServiceForm(services: ApiService[]) {
 
   const selectedService = services.find((s) => s.id === selectedServiceId);
 
-  useEffect(() => {
-    if (!selectedService) {
-      setServiceFee(0);
-      setAdminFee(0);
-      setPhysicalCheckFee(0);
-      setExpressFee(0);
-      return;
-    }
+  const applyServiceDefaults = useCallback(
+    (service: ApiService | undefined, level: ServiceLevel) => {
+      if (!service) {
+        setServiceFee(0);
+        setAdminFee(0);
+        setPhysicalCheckFee(0);
+        setExpressFee(0);
+        return;
+      }
 
-    setServiceFee(selectedService.service_fee || 0);
-    setAdminFee(selectedService.admin_fee || 0);
+      setServiceFee(service.service_fee || 0);
+      setAdminFee(service.admin_fee || 0);
 
-    const sNameLower = selectedService.service_name.toLowerCase();
-    const catLower = selectedService.category.toLowerCase();
-    const isMutasiOrBalikNama =
-      catLower.includes("mutasi") ||
-      catLower.includes("balik nama") ||
-      sNameLower.includes("balik nama");
+      const sNameLower = service.service_name.toLowerCase();
+      const catLower = service.category.toLowerCase();
+      const isMutasiOrBalikNama =
+        catLower.includes("mutasi") ||
+        catLower.includes("balik nama") ||
+        sNameLower.includes("balik nama");
 
-    if (isMutasiOrBalikNama) {
-      setIsNameTransferRequired(true);
-    }
+      if (isMutasiOrBalikNama) {
+        setIsNameTransferRequired(true);
+      }
 
-    const checkFee =
-      selectedService.physical_check_fee ||
-      (isMutasiOrBalikNama || sNameLower.includes("5 tahun") ? 30000 : 0);
-    setPhysicalCheckFee(checkFee);
+      const checkFee =
+        service.physical_check_fee ||
+        (isMutasiOrBalikNama || sNameLower.includes("5 tahun") ? 30000 : 0);
+      setPhysicalCheckFee(checkFee);
 
-    if (serviceLevel === "EXPRESS") {
-      setExpressFee(selectedService.express_fee || 50000);
-    } else {
-      setExpressFee(0);
-    }
-  }, [selectedService, serviceLevel]);
+      if (level === "EXPRESS") {
+        setExpressFee(service.express_fee || 50000);
+      } else {
+        setExpressFee(0);
+      }
+    },
+    [],
+  );
+
+  const handleSelectService: Dispatch<SetStateAction<string>> = (value) => {
+    const nextId =
+      typeof value === "function" ? value(selectedServiceId) : value;
+    setSelectedServiceId(nextId);
+    applyServiceDefaults(
+      services.find((s) => s.id === nextId),
+      serviceLevel,
+    );
+  };
+
+  const handleServiceLevelChange: Dispatch<SetStateAction<ServiceLevel>> = (
+    value,
+  ) => {
+    const nextLevel =
+      typeof value === "function" ? value(serviceLevel) : value;
+    setServiceLevel(nextLevel);
+    applyServiceDefaults(selectedService, nextLevel);
+  };
 
   return {
     selectedServiceId,
-    setSelectedServiceId,
+    setSelectedServiceId: handleSelectService,
     serviceLevel,
-    setServiceLevel,
+    setServiceLevel: handleServiceLevelChange,
     isNameTransferRequired,
     setIsNameTransferRequired,
     samsatOrigin,

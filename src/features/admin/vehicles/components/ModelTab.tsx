@@ -28,8 +28,8 @@ export default function ModelTab({ brands }: ModelTabProps) {
       if (res?.data) {
         setModels(res.data);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Gagal mengambil data model");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengambil data model");
     } finally {
       setIsLoadingModels(false);
     }
@@ -64,8 +64,8 @@ export default function ModelTab({ brands }: ModelTabProps) {
       setSelectedBrandId("");
       setVehicleType("mobil");
       fetchModelsData(); // reload models
-    } catch (err: any) {
-      toast.error(err.message || "Gagal menambahkan model");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal menambahkan model");
     } finally {
       setIsSubmittingModel(false);
     }

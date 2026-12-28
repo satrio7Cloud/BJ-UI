@@ -63,12 +63,12 @@ export function useShippingForm() {
             );
             toast.error("Tidak ada kurir yang tersedia untuk kode pos ini.");
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (import.meta.env.DEV) console.error("Gagal menghitung ongkos kirim:", err);
           setShippingRates([]);
           setSelectedRate(null);
           const errMsg =
-            err.message ||
+            (err instanceof Error && err.message) ||
             "Gagal memuat tarif ongkir. Pastikan kode pos 5 digit benar.";
           setRatesErrorMessage(errMsg);
           toast.error(errMsg);

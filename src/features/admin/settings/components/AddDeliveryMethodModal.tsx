@@ -95,9 +95,13 @@ export default function AddDeliveryMethodModal({
       toast.success(res?.message || "Metode pengantaran berhasil ditambahkan");
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Gagal menambahkan metode pengantaran:", err);
-      toast.error(err?.message || "Gagal menyimpan metode pengantaran");
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Gagal menyimpan metode pengantaran",
+      );
     } finally {
       setIsSubmitting(false);
     }

@@ -24,10 +24,6 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    setOpen(false);
-  }, [location.pathname]);
-
   const menu = [
     { label: "Beranda", href: "/" },
     { label: "Layanan", href: "#layanan", dropdown: true },

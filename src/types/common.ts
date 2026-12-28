@@ -5,7 +5,7 @@ export interface PaginationMeta {
     total_records?: number;
 }
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
     status: string;
     message?: string;
     data: T;

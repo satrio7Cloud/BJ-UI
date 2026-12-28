@@ -25,6 +25,15 @@ import ServiceNoticeCard from "./ServiceNoticeCard";
 import ShippingLogisticsCard from "./ShippingLogisticsCard";
 import VehicleDataCard from "./VehicleDataCard";
 
+interface CheckoutPrefill {
+  estimasiPajakTotal?: number;
+  nik?: string;
+  nopol?: string;
+  tahun?: string;
+  noRangkaMesin?: string;
+  jenisKendaraan?: string;
+}
+
 interface CheckoutFormProps {
   checkoutData: CheckoutData;
   onBack: () => void;
@@ -41,7 +50,9 @@ export default function CheckoutForm({
   const { profile: officeProfile } = useCompanyProfile();
   const { deliveryMethods } = useDeliveryMethods();
   const location = useLocation();
-  const prefill = (location.state as any)?.prefill;
+  const prefill = (
+    location.state as { prefill?: CheckoutPrefill } | null
+  )?.prefill;
   const estimasiPajakTotal = prefill?.estimasiPajakTotal || 0;
 
   // Local step fallback jika tidak disediakan dari parent
@@ -235,7 +246,7 @@ export default function CheckoutForm({
             setErrors((prev) => ({ ...prev, postal_code: notFoundMsg }));
             toast.error(notFoundMsg);
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           if (import.meta.env.DEV) console.error("Gagal memuat ongkos kirim:", err);
           setShippingRates([]);
           setSelectedRate(null);
@@ -476,7 +487,7 @@ export default function CheckoutForm({
           "bj_checkout_shipping_summary",
           JSON.stringify(checkoutShippingSummary),
         );
-      } catch (e) {
+      } catch {
         // Abaikan jika quota storage penuh / SSR
       }
 
@@ -561,7 +572,7 @@ export default function CheckoutForm({
         if (invRes?.data) {
           createdInvoice = invRes.data;
         }
-      } catch (invErr: any) {
+      } catch (invErr: unknown) {
         if (import.meta.env.DEV) console.warn("Gagal auto-generate invoice saat checkout:", invErr);
       }
 
@@ -571,9 +582,13 @@ export default function CheckoutForm({
       setStep(3);
       window.scrollTo({ top: 0, behavior: "smooth" });
       toast.success("Pesanan berhasil dibuat! Mengalihkan ke pembayaran...");
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (import.meta.env.DEV) console.error("Kesalahan saat checkout:", error);
-      toast.error(error.message || "Terjadi kesalahan saat memproses pesanan.");
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : "Terjadi kesalahan saat memproses pesanan.",
+      );
     } finally {
       setIsSubmitting(false);
       isSubmittingLockRef.current = false;

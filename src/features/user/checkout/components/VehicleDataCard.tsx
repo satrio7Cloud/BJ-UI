@@ -28,17 +28,14 @@ export default function VehicleDataCard({
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
   const modelDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Sinkronkan text search dengan model terpilih jika sudah ada
-  useEffect(() => {
-    if (formData.model_id && models.length > 0) {
-      const selected = models.find((m) => m.id === formData.model_id);
-      if (selected && !modelSearch) {
-        setModelSearch(
-          `${selected.brand_name ? selected.brand_name + " " : ""}${selected.model_name}`
-        );
-      }
-    }
-  }, [formData.model_id, models, modelSearch]);
+  const selectedModel = formData.model_id
+    ? models.find((m) => m.id === formData.model_id)
+    : undefined;
+  const modelSearchValue =
+    modelSearch ||
+    (selectedModel
+      ? `${selectedModel.brand_name ? selectedModel.brand_name + " " : ""}${selectedModel.model_name}`
+      : "");
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -72,7 +69,7 @@ export default function VehicleDataCard({
             <input
               type="text"
               placeholder="Cari model kendaraan (contoh: Vario, Civic, Avanza)..."
-              value={modelSearch}
+              value={modelSearchValue}
               onChange={(e) => {
                 setModelSearch(e.target.value);
                 setIsModelDropdownOpen(true);

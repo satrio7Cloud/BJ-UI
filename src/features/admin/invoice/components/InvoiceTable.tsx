@@ -93,7 +93,7 @@ export default function InvoiceTable() {
                                     <td>{inv.service_name || "-"}</td>
                                     <td className="font-semibold text-slate-900 dark:text-white transition-colors">{formatRupiah(inv.total_cost || 0)}</td>
                                     <td>
-                                        <InvoiceStatusBadge status={mappedStatus as any} />
+                                        <InvoiceStatusBadge status={mappedStatus} />
                                     </td>
                                     <td className="text-right">
                                         <Button variant="ghost" size="icon">

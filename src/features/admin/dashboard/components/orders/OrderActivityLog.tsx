@@ -1,5 +1,5 @@
 import { AlertCircle, CheckCircle2, Clock, ExternalLink, Image as ImageIcon, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { getPublicAppUrl } from "../../../../../api/config";
 import { generateInvoiceApi, getAdminInvoiceByOrderId, type InvoiceData } from "../../../../../api/invoice";
@@ -25,7 +25,7 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
     const [invoice, setInvoice] = useState<InvoiceData | null>(null);
     const [isGeneratingInvoice, setIsGeneratingInvoice] = useState(false);
 
-    const fetchActivity = async () => {
+    const fetchActivity = useCallback(async () => {
         try {
             setIsLoading(true);
             setError(null);
@@ -34,13 +34,13 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                 setActivity(res.data);
                 setStatus(res.data.status || "Pending");
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             if (import.meta.env.DEV) console.error(err);
             setError("Gagal memuat log aktivitas");
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [orderId]);
 
     useEffect(() => {
         if (orderId) {
@@ -65,7 +65,7 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                     if (import.meta.env.DEV) console.log("Invoice not generated yet", err);
                 });
         }
-    }, [orderId]);
+    }, [orderId, fetchActivity]);
 
     const handleUpdateStatus = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -78,8 +78,8 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
             setNotes("");
             fetchActivity(); // Refresh log
             if (onStatusChange) onStatusChange(); // Notify parent table to refresh
-        } catch (err: any) {
-            toast.error(err.message || "Gagal memperbarui status");
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Gagal memperbarui status");
         } finally {
             setIsUpdating(false);
         }
@@ -93,8 +93,8 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
             const docs = await getOrderDocuments(orderId);
             setDocuments(docs || []);
             if (onStatusChange) onStatusChange(); // Notify parent table to refresh
-        } catch (error: any) {
-            toast.error(error.message || "Gagal mengubah status verifikasi dokumen");
+        } catch (error: unknown) {
+            toast.error(error instanceof Error ? error.message : "Gagal mengubah status verifikasi dokumen");
         }
     };
 
@@ -108,8 +108,8 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
             const res = await getAdminInvoiceByOrderId(orderId);
             if (res?.data) setInvoice(res.data);
 
-        } catch (err: any) {
-            toast.error(err.message || "Gagal membuat tagihan");
+        } catch (err: unknown) {
+            toast.error(err instanceof Error ? err.message : "Gagal membuat tagihan");
         } finally {
             setIsGeneratingInvoice(false);
         }

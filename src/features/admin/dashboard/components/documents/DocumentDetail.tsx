@@ -1,7 +1,26 @@
 import { FileSearch } from "lucide-react";
 import ProgressTimeline from "./ProgressTimeline";
 
-export default function DocumentDetail({ doc }: any) {
+interface DocumentStep {
+  title: string;
+  date?: string | null;
+  description: string;
+  done: boolean;
+  warning?: boolean;
+}
+
+interface DocumentDetailData {
+  id: string;
+  title: string;
+  progress: number;
+  steps: DocumentStep[];
+}
+
+export default function DocumentDetail({
+  doc,
+}: {
+  doc: DocumentDetailData | null;
+}) {
   if (!doc) {
     return (
       <div className="flex h-full flex-col items-center justify-center text-center text-slate-400 dark:text-slate-500 transition-colors">

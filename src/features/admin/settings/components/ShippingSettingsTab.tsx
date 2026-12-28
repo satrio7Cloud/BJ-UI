@@ -120,7 +120,7 @@ export default function ShippingSettingsTab() {
           );
           setCourierCatalog(grouped);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (import.meta.env.DEV) console.error("Gagal memuat katalog kurir admin dari backend:", err);
         toast.error("Gagal memuat katalog kurir dari backend");
       } finally {
@@ -273,7 +273,11 @@ export default function ShippingSettingsTab() {
     const popularCodesList = Array.from(popularCodes);
     const popularItems: CourierServiceItem[] = [];
     courierCatalog
-      .filter((c) => popularCodesList.includes(c.code.trim().toLowerCase() as any))
+      .filter((c) =>
+        (popularCodesList as readonly string[]).includes(
+          c.code.trim().toLowerCase(),
+        ),
+      )
       .forEach((c) => {
         c.services.forEach((s) => {
           popularItems.push({
@@ -321,8 +325,12 @@ export default function ShippingSettingsTab() {
         res?.message || "Status metode pengantaran berhasil diubah",
       );
       refetchMethods();
-    } catch (err: any) {
-      toast.error(err?.message || "Gagal mengubah status metode pengantaran");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Gagal mengubah status metode pengantaran",
+      );
     } finally {
       setTogglingId(null);
     }
@@ -342,8 +350,12 @@ export default function ShippingSettingsTab() {
       await deleteDeliveryMethodApi(method.id);
       toast.success(`Metode "${method.method_name}" berhasil dihapus`);
       refetchMethods();
-    } catch (err: any) {
-      toast.error(err?.message || "Gagal menghapus metode pengantaran");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Gagal menghapus metode pengantaran",
+      );
     }
   };
 
@@ -375,12 +387,13 @@ export default function ShippingSettingsTab() {
       updateSettings(formData);
 
       toast.success(res?.message || "Pengaturan pengiriman berhasil disimpan");
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Gagal simpan shipping settings:", err);
       updateSettings(formData);
       toast.error(
-        err?.message ||
-          "Gagal menyimpan ke server backend, pengaturan disimpan secara lokal.",
+        err instanceof Error && err.message
+          ? err.message
+          : "Gagal menyimpan ke server backend, pengaturan disimpan secara lokal.",
       );
     } finally {
       setIsSaving(false);

@@ -2,7 +2,7 @@ export interface AdminUser {
   id: string;
   email: string;
   role: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface LoginResponse {

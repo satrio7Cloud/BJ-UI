@@ -1,6 +1,6 @@
 import { AlertCircle, CheckCircle2, Clock, MapPin, Search, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getOrderActivity, type OrderActivity, type OrderStatusHistory } from "../../../api/order";
+import { getPublicOrderTracking, type OrderActivity, type OrderStatusHistory } from "../../../api/order";
 
 interface Props {
   orderId: string;
@@ -16,11 +16,11 @@ export default function OrderTracking({ orderId }: Props) {
       try {
         setIsLoading(true);
         setError(null);
-        const res = await getOrderActivity(orderId);
+        const res = await getPublicOrderTracking(orderId);
         if (res?.data) {
           setActivity(res.data);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (import.meta.env.DEV) console.error(err);
         setError("Gagal memuat status pelacakan pesanan.");
       } finally {
@@ -82,7 +82,7 @@ export default function OrderTracking({ orderId }: Props) {
         <div className="space-y-8 relative">
           {activity.history && activity.history.length > 0 ? (
             activity.history.map((hist: OrderStatusHistory, idx: number) => {
-              const isLatest = idx === 0;
+              const isLatest = idx === activity.history.length - 1;
               return (
                 <div key={idx} className="flex gap-4 items-start relative">
                   {/* Status Icon Indicator */}

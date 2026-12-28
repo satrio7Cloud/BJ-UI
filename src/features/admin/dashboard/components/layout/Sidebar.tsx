@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ChevronLeft, ChevronRight, Database, FileText, LayoutDashboard, LogOut, PlusCircle, Settings, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getAdminProfile, logoutAdmin } from "../../../../../api/auth";
@@ -19,6 +19,10 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     const [profile, setProfile] = useState<{ email: string; role: string } | null>(null);
     const [pendingNotifs, setPendingNotifs] = useState(0);
     const [isNotifDrawerOpen, setIsNotifDrawerOpen] = useState(false);
+    const handleReadCountUpdate = useCallback(
+        (count: number) => setPendingNotifs(count),
+        [],
+    );
 
     const refreshNotifications = async () => {
         try {
@@ -193,7 +197,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             <NotificationDrawer
                 isOpen={isNotifDrawerOpen}
                 onClose={() => setIsNotifDrawerOpen(false)}
-                onReadCountUpdate={(count) => setPendingNotifs(count)}
+                onReadCountUpdate={handleReadCountUpdate}
             />
         </>
     );

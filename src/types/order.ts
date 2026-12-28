@@ -1,7 +1,7 @@
 export interface OrderStatusHistory {
   id?: string;
   status: string;
-  notes: string;
+  notes?: string;
   courier_name?: string;
   courier_service?: string;
   created_at: string;

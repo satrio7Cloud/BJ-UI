@@ -19,17 +19,31 @@ interface Props {
 const formatRupiah = (val: number) =>
   "Rp " + val.toLocaleString("id-ID");
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+interface LineTooltipItem {
+  dataKey?: string | number;
+  name?: string | number;
+  value?: string | number;
+}
+
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: readonly LineTooltipItem[];
+  label?: string | number;
+}) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 shadow-lg text-sm">
       <p className="font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</p>
-      {payload.map((p: any) => (
+      {payload.map((p) => (
         <p 
           key={p.dataKey} 
           className={p.dataKey === "revenue" ? "text-emerald-500" : "text-blue-600"}
         >
-          {p.name}: {p.dataKey === "revenue" ? formatRupiah(p.value) : p.value}
+          {p.name}: {p.dataKey === "revenue" ? formatRupiah(Number(p.value ?? 0)) : p.value}
         </p>
       ))}
     </div>

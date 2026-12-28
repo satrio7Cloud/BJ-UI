@@ -87,20 +87,20 @@ export default function CetakKtlSection({ compact = false }: CetakKtlSectionProp
       const response = await createOrderKTL(payload);
 
       if (response.data.snap_token) {
-        (window as any).snap.pay(response.data.snap_token, {
-          onSuccess: function (_result: any) {
+        window.snap?.pay(response.data.snap_token, {
+          onSuccess: function () {
             toast.success("Pembayaran berhasil! Sedang diproses oleh sistem.");
             setIsSuccess(true);
             setIsLoading(false);
           },
-          onPending: function (_result: any) {
+          onPending: function () {
             toast.success(
               "Menunggu pembayaran Anda! Silakan selesaikan pembayaran.",
             );
             setIsSuccess(true);
             setIsLoading(false);
           },
-          onError: function (_result: any) {
+          onError: function () {
             toast.error("Pembayaran gagal!");
             setIsLoading(false);
           },

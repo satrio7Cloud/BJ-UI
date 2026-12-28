@@ -70,7 +70,21 @@ export default function DoughnutChart({ data }: Props) {
         };
     });
 
-    const renderCustomTooltip = ({ active, payload }: any) => {
+    interface TooltipEntry {
+        payload: {
+            name: string;
+            value: number;
+            percentage: number;
+            color: string;
+        };
+    }
+    const renderCustomTooltip = ({
+        active,
+        payload,
+    }: {
+        active?: boolean;
+        payload?: readonly TooltipEntry[];
+    }) => {
         if (active && payload && payload.length) {
             const item = payload[0].payload;
             return (

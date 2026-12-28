@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { getPublicAppUrl } from "../../../../api/config";
@@ -61,41 +61,46 @@ export default function CheckoutPaymentStep({
   const hasTriggeredSnapAuto = useRef(false);
 
   // Ambil rincian invoice & sinkronkan status dengan Midtrans
-  const fetchInvoice = async (silent = false) => {
-    if (!orderId) return;
-    try {
-      if (!silent) setIsChecking(true);
-      let res;
+  const fetchInvoice = useCallback(
+    async (silent = false) => {
+      if (!orderId) return;
       try {
-        res = await syncInvoiceStatusApi(orderId);
-      } catch {
-        res = await getInvoiceByOrderId(orderId);
-      }
+        if (!silent) setIsChecking(true);
+        let res;
+        try {
+          res = await syncInvoiceStatusApi(orderId);
+        } catch {
+          res = await getInvoiceByOrderId(orderId);
+        }
 
-      if (res?.data) {
-        setInvoice(res.data);
-        if (!silent) {
-          if (res.data.payment_status?.toUpperCase() === "PAID") {
-            toast.success("Status Pembayaran Terverifikasi: LUNAS!");
-          } else {
-            toast("Status: Menunggu Pembayaran.", { icon: "⏳" });
+        if (res?.data) {
+          setInvoice(res.data);
+          if (!silent) {
+            if (res.data.payment_status?.toUpperCase() === "PAID") {
+              toast.success("Status Pembayaran Terverifikasi: LUNAS!");
+            } else {
+              toast("Status: Menunggu Pembayaran.", { icon: "⏳" });
+            }
           }
         }
+      } catch (err: unknown) {
+        if (import.meta.env.DEV) console.error("Gagal memeriksa invoice:", err);
+        if (!silent) {
+          toast.error("Gagal memeriksa status pembayaran terbaru.");
+        }
+      } finally {
+        setIsLoading(false);
+        setIsChecking(false);
       }
-    } catch (err: any) {
-      if (import.meta.env.DEV) console.error("Gagal memeriksa invoice:", err);
-      if (!silent) {
-        toast.error("Gagal memeriksa status pembayaran terbaru.");
-      }
-    } finally {
-      setIsLoading(false);
-      setIsChecking(false);
-    }
-  };
+    },
+    [orderId],
+  );
+
+  const paymentToken = invoice?.payment_token;
 
   // Buka Pop-up Midtrans Snap
-  const handleOpenSnapPayment = async () => {
-    const token = invoice?.payment_token;
+  const handleOpenSnapPayment = useCallback(async () => {
+    const token = paymentToken;
     if (!token) {
       toast.error("Token pembayaran tidak ditemukan. Coba segarkan halaman.");
       return;
@@ -122,7 +127,7 @@ export default function CheckoutPaymentStep({
           toast("Menunggu penyelesaian pembayaran.", { icon: "⏳" });
           fetchInvoice(true);
         },
-        onError: function (result: any) {
+        onError: function (result: unknown) {
           if (import.meta.env.DEV) console.error("Snap Error:", result);
           toast.error("Pembayaran gagal atau dibatalkan.");
         },
@@ -130,13 +135,13 @@ export default function CheckoutPaymentStep({
           fetchInvoice(true);
         },
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (import.meta.env.DEV) console.error("Snap Execution Error:", e);
       toast.error("Terjadi kendala saat membuka gerbang pembayaran.");
     } finally {
       setIsOpeningSnap(false);
     }
-  };
+  }, [paymentToken, fetchInvoice]);
 
   // Trigger otomatis saat pertama kali komponen dibuka jika token ada
   useEffect(() => {
@@ -151,14 +156,14 @@ export default function CheckoutPaymentStep({
         return () => clearTimeout(timer);
       }
     }
-  }, [invoice?.payment_token]);
+  }, [invoice?.payment_token, invoice?.payment_status, handleOpenSnapPayment]);
 
   // Muat data jika invoice belum ada
   useEffect(() => {
     if (!initialInvoice) {
       fetchInvoice(true);
     }
-  }, [orderId]);
+  }, [initialInvoice, fetchInvoice]);
 
   // Polling status berkala jika belum lunas (setiap 10 detik)
   useEffect(() => {
@@ -169,7 +174,7 @@ export default function CheckoutPaymentStep({
     }, 10000);
 
     return () => clearInterval(interval);
-  }, [invoice?.payment_status]);
+  }, [invoice?.payment_status, fetchInvoice]);
 
   const isPaid = invoice?.payment_status?.toUpperCase() === "PAID";
   const displayTotal =

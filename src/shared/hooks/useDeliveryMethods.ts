@@ -20,9 +20,9 @@ export function useDeliveryMethods(isAdmin: boolean = false) {
       } else {
         setDeliveryMethods([]);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Failed to load", err);
-      setError(err?.message || "Failed to load");
+      setError(err instanceof Error ? err.message : "Failed to load");
       setDeliveryMethods([]);
     } finally {
       setIsLoading(false);

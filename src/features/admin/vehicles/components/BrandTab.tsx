@@ -31,8 +31,8 @@ export default function BrandTab({
       toast.success(res.message || "Merek berhasil ditambahkan");
       setNewBrandName("");
       onRefreshBrands(); // reload brands
-    } catch (err: any) {
-      toast.error(err.message || "Gagal menambahkan merek");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal menambahkan merek");
     } finally {
       setIsSubmittingBrand(false);
     }

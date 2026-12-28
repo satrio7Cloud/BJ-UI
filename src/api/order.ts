@@ -23,11 +23,17 @@ export const getOrderActivity = async (orderId: string): Promise<{ data: OrderAc
     return httpClient.get<{ data: OrderActivity; status: string }>(`/orders/${orderId}`);
 };
 
+export const getPublicOrderTracking = async (orderId: string): Promise<{ data: OrderActivity; status: string }> => {
+    return httpClient.get<{ data: OrderActivity; status: string }>(`/orders/track/${orderId}`, {
+        skipAuth: true,
+    });
+};
+
 export const updateOrderStatus = async (
     orderId: string,
     payload: { status: string; notes?: string }
-): Promise<{ data: any; status: string }> => {
-    return httpClient.patch<{ data: any; status: string }>(`/orders/${orderId}/status`, payload);
+): Promise<{ data: unknown; status: string }> => {
+    return httpClient.patch<{ data: unknown; status: string }>(`/orders/${orderId}/status`, payload);
 };
 
 export const getOrderDocuments = async (orderId: string): Promise<OrderDocument[]> => {
@@ -81,13 +87,13 @@ export const uploadCustomerDocument = async (
     orderId: string,
     documentType: string,
     file: File
-): Promise<any> => {
+): Promise<unknown> => {
     const formData = new FormData();
     formData.append('order_id', orderId);
     formData.append('document_type', documentType);
     formData.append('document_file', file);
 
-    return httpClient.post('/documents/customer', formData);
+    return httpClient.post<unknown>('/documents/customer', formData);
 };
 
 export const getKTLOrders = async (): Promise<OrderKTLResponse[]> => {
@@ -112,12 +118,12 @@ export const createOrderKTL = async (
 export const updateKtlStatus = async (
     orderId: string,
     payload: { status: string; notes?: string }
-): Promise<{ data: any; status: string }> => {
-    return httpClient.patch<{ data: any; status: string }>(`/orders/ktl/${orderId}/status`, payload);
+): Promise<{ data: unknown; status: string }> => {
+    return httpClient.patch<{ data: unknown; status: string }>(`/orders/ktl/${orderId}/status`, payload);
 };
 
-export const verifyCustomerDocument = async (documentId: string, is_verified: boolean): Promise<any> => {
-    return httpClient.patch<any>(`/documents/${documentId}/verify`, { is_verified });
+export const verifyCustomerDocument = async (documentId: string, is_verified: boolean): Promise<unknown> => {
+    return httpClient.patch<unknown>(`/documents/${documentId}/verify`, { is_verified });
 };
 
 export const getOrderKTLByID = async (id: string): Promise<{ data: OrderKTLResponse; status: string }> => {

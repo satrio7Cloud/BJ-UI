@@ -197,9 +197,9 @@ export function useCreateOrderSubmit(params: CreateOrderSubmitParams) {
       toast.success("Pesanan berhasil dibuat oleh Admin!");
       window.dispatchEvent(new CustomEvent("orderUpdated"));
       navigate("/dashboard");
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error("Gagal membuat pesanan admin:", err);
-      toast.error(err.message || "Terjadi kesalahan saat membuat pesanan.");
+      toast.error(err instanceof Error ? err.message : "Terjadi kesalahan saat membuat pesanan.");
     } finally {
       setIsSubmitting(false);
     }

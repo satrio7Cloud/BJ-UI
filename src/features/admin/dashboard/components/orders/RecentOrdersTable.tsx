@@ -27,6 +27,12 @@ interface Props {
   onSearchChange?: (query: string) => void;
 }
 
+const STUCK_ORDER_THRESHOLD_MS = 3 * 24 * 60 * 60 * 1000;
+
+function isStuckOrder(orderDate: string): boolean {
+  return Date.now() - new Date(orderDate).getTime() >= STUCK_ORDER_THRESHOLD_MS;
+}
+
 const statusConfig: Record<string, { label: string; className: string }> = {
   Pending: {
     label: "Pending",
@@ -242,8 +248,7 @@ export default function RecentOrdersTable({
                             </span>
                           ) : null}
                           {order.status === "Processing" &&
-                          Date.now() - new Date(order.order_date).getTime() >=
-                            3 * 24 * 60 * 60 * 1000 ? (
+                          isStuckOrder(order.order_date) ? (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
                               <Clock size={10} />
                               Stuck &ge; 3 Hari

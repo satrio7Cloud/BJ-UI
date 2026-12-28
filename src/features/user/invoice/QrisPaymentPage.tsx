@@ -9,7 +9,7 @@ import {
   RefreshCw,
   Zap,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import {
@@ -32,67 +32,72 @@ export default function QrisPaymentPage() {
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchInvoiceDetails = async (showToast = false) => {
-    if (!orderId) return;
-    try {
-      if (showToast) setIsChecking(true);
-      let res;
+  const fetchInvoiceDetails = useCallback(
+    async (showToast = false) => {
+      if (!orderId) return;
       try {
-        res = await syncInvoiceStatusApi(orderId);
-      } catch {
-        res = await getInvoiceByOrderId(orderId);
-      }
-
-      let invoiceData = res?.data;
-
-      // Jika invoice belum ada token pembayaran dan belum PAID, otomatis generate token Midtrans
-      if (
-        invoiceData &&
-        (!invoiceData.payment_token || invoiceData.payment_token.trim() === "") &&
-        invoiceData.payment_status?.toUpperCase() !== "PAID"
-      ) {
+        if (showToast) setIsChecking(true);
+        let res;
         try {
-          const genRes = await generateInvoiceApi(orderId);
-          if (genRes?.data) {
-            invoiceData = genRes.data;
-          }
-        } catch (genErr) {
-          if (import.meta.env.DEV) console.warn("Auto generate token pembayaran gagal:", genErr);
+          res = await syncInvoiceStatusApi(orderId);
+        } catch {
+          res = await getInvoiceByOrderId(orderId);
         }
-      }
 
-      // Jika invoice sama sekali belum ada, coba generate baru
-      if (!invoiceData) {
-        try {
-          const genRes = await generateInvoiceApi(orderId);
-          if (genRes?.data) {
-            invoiceData = genRes.data;
-          }
-        } catch {}
-      }
+        let invoiceData = res?.data;
 
-      if (invoiceData) {
-        setInvoice(invoiceData);
-        if (showToast) {
-          if (invoiceData.payment_status?.toUpperCase() === "PAID") {
-            toast.success("Pembayaran Terdeteksi: LUNAS!");
-          } else {
-            toast.error(
-              "Pembayaran belum terdeteksi. Silakan selesaikan pembayaran terlebih dahulu."
-            );
+        // Jika invoice belum ada token pembayaran dan belum PAID, otomatis generate token Midtrans
+        if (
+          invoiceData &&
+          (!invoiceData.payment_token || invoiceData.payment_token.trim() === "") &&
+          invoiceData.payment_status?.toUpperCase() !== "PAID"
+        ) {
+          try {
+            const genRes = await generateInvoiceApi(orderId);
+            if (genRes?.data) {
+              invoiceData = genRes.data;
+            }
+          } catch (genErr) {
+            if (import.meta.env.DEV) console.warn("Auto generate token pembayaran gagal:", genErr);
           }
         }
-      } else {
-        setError("Tagihan tidak ditemukan");
+
+        // Jika invoice sama sekali belum ada, coba generate baru
+        if (!invoiceData) {
+          try {
+            const genRes = await generateInvoiceApi(orderId);
+            if (genRes?.data) {
+              invoiceData = genRes.data;
+            }
+          } catch {
+            // Abaikan, ditangani sebagai invoice tidak ditemukan di bawah
+          }
+        }
+
+        if (invoiceData) {
+          setInvoice(invoiceData);
+          if (showToast) {
+            if (invoiceData.payment_status?.toUpperCase() === "PAID") {
+              toast.success("Pembayaran Terdeteksi: LUNAS!");
+            } else {
+              toast.error(
+                "Pembayaran belum terdeteksi. Silakan selesaikan pembayaran terlebih dahulu."
+              );
+            }
+          }
+        } else {
+          setError("Tagihan tidak ditemukan");
+        }
+      } catch (err: unknown) {
+        if (import.meta.env.DEV) console.error("Gagal mengambil data tagihan:", err);
+        setError("Gagal memuat rincian pembayaran. Silakan coba lagi.");
+      } finally {
+        setIsLoading(false);
+        setIsChecking(false);
       }
-    } catch (err: any) {
-      if (import.meta.env.DEV) console.error("Gagal mengambil data tagihan:", err);
-      setError("Gagal memuat rincian pembayaran. Silakan coba lagi.");
-    } finally {
-      setIsLoading(false);
-      setIsChecking(false);
-    }
-  };
+    },
+    [orderId],
+  );
 
   const handleBayarSekarang = async () => {
     if (!invoice && !orderId) return;
@@ -111,7 +116,7 @@ export default function QrisPaymentPage() {
           toast.error("Gagal menyiapkan token pembayaran. Silakan coba lagi.");
           return;
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (import.meta.env.DEV) console.error("Gagal membuat sesi pembayaran Midtrans:", err);
         toast.error("Gagal membuat sesi pembayaran Midtrans.");
         return;
@@ -135,17 +140,17 @@ export default function QrisPaymentPage() {
 
     if (window.snap) {
       window.snap.pay(token, {
-        onSuccess: function (_result: any) {
+        onSuccess: function () {
           toast.success("Pembayaran berhasil! Sedang diproses oleh sistem.");
           fetchInvoiceDetails(true);
         },
-        onPending: function (_result: any) {
+        onPending: function () {
           toast.success(
             "Menunggu pembayaran Anda! Silakan selesaikan pembayaran."
           );
           fetchInvoiceDetails(true);
         },
-        onError: function (_result: any) {
+        onError: function () {
           toast.error("Pembayaran gagal atau kedaluwarsa!");
         },
         onClose: function () {
@@ -162,7 +167,7 @@ export default function QrisPaymentPage() {
 
   useEffect(() => {
     fetchInvoiceDetails();
-  }, [orderId]);
+  }, [orderId, fetchInvoiceDetails]);
 
   if (isLoading) {
     return (

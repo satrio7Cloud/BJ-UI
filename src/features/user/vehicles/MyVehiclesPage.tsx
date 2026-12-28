@@ -69,8 +69,8 @@ export default function MyVehiclesPage() {
         setIsGarageOpen(true);
         toast.success("Garasi berhasil dibuka!");
       }
-    } catch (err: any) {
-      toast.error(err.message || "Gagal membuka garasi");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal membuka garasi");
     } finally {
       setIsLoading(false);
     }
@@ -113,8 +113,8 @@ export default function MyVehiclesPage() {
       if (updatedRes?.data) {
         setMyVehicles(updatedRes.data);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Gagal mendaftarkan kendaraan");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal mendaftarkan kendaraan");
     } finally {
       setIsSubmitting(false);
     }

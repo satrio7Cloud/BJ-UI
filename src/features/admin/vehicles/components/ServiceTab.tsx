@@ -37,8 +37,8 @@ export default function ServiceTab() {
       if (res?.data) {
         setServices(res.data);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Gagal mengambil data layanan");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengambil data layanan");
     } finally {
       setIsLoadingServices(false);
     }
@@ -92,9 +92,9 @@ export default function ServiceTab() {
       setServiceDescription("");
       setEditingServiceId(null);
       fetchServicesData(); // Refresh list
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(
-        err.message ||
+        (err instanceof Error && err.message) ||
           (editingServiceId
             ? "Gagal memperbarui layanan"
             : "Gagal menambahkan layanan"),
@@ -123,8 +123,8 @@ export default function ServiceTab() {
       const res = await deleteService(id);
       toast.success(res.message || "Layanan berhasil dihapus");
       fetchServicesData();
-    } catch (err: any) {
-      toast.error(err.message || "Gagal menghapus layanan");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus layanan");
     }
   };
 

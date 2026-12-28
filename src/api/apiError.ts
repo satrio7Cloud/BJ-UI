@@ -4,25 +4,25 @@ export interface ApiErrorPayload {
     status?: string | number;
     message?: string;
     error?: string;
-    errors?: Record<string, string[]> | any;
-    [key: string]: any;
+    errors?: unknown;
+    [key: string]: unknown;
 }
 
 export class ApiError extends Error {
     public readonly status: number;
     public readonly rawMessage: string;
-    public readonly errors?: Record<string, string[]> | any;
+    public readonly errors?: unknown;
     public readonly isNetworkError: boolean;
-    public readonly data?: any;
+    public readonly data?: unknown;
 
     constructor(
         message: string,
         status: number = 500,
         options?: {
             rawMessage?: string;
-            errors?: any;
+            errors?: unknown;
             isNetworkError?: boolean;
-            data?: any;
+            data?: unknown;
         }
     ) {
         super(sanitizeErrorMessage(message));
@@ -36,16 +36,18 @@ export class ApiError extends Error {
         Object.setPrototypeOf(this, ApiError.prototype);
     }
 
-    public static fromResponse(response: Response, data?: ApiErrorPayload | any): ApiError {
+    public static fromResponse(response: Response, data?: unknown): ApiError {
+        const payload: ApiErrorPayload =
+            data && typeof data === 'object' ? (data as ApiErrorPayload) : {};
         const rawMessage =
-            data?.message ||
-            data?.error ||
+            payload.message ||
+            payload.error ||
             response.statusText ||
             `Request failed with status ${response.status}`;
 
         return new ApiError(rawMessage, response.status, {
             rawMessage,
-            errors: data?.errors,
+            errors: payload.errors,
             data,
             isNetworkError: false,
         });

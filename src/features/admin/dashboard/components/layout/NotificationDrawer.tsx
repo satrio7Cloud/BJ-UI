@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Bell, Check, FileText, Info, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import {
   getUnreadNotifications,
@@ -26,13 +26,7 @@ export default function NotificationDrawer({
     useState<NotificationItem | null>(null);
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchNotifications();
-    }
-  }, [isOpen]);
-
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       setIsLoading(true);
       const data = await getUnreadNotifications();
@@ -44,7 +38,13 @@ export default function NotificationDrawer({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [onReadCountUpdate]);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchNotifications();
+    }
+  }, [isOpen, fetchNotifications]);
 
   const handleProcessNotification = async (notif: NotificationItem) => {
     try {

@@ -1,6 +1,6 @@
 import { Bell, Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import { useTheme } from "../../../../context/ThemeContext";
+import { useTheme } from "../../../../context/themeContext";
 import Button from "../../../../shared/components/Button";
 
 export default function PreferencesTab() {

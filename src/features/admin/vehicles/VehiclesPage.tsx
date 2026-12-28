@@ -21,8 +21,8 @@ export default function VehiclesPage() {
       if (res?.data) {
         setBrands(res.data);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Gagal mengambil data merek");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengambil data merek");
     } finally {
       setIsLoadingBrands(false);
     }
