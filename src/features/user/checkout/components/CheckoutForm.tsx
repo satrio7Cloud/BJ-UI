@@ -127,6 +127,7 @@ export default function CheckoutForm({
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderIdRef, setOrderIdRef] = useState<string | null>(null);
   const [invoiceData, setInvoiceData] = useState<PublicInvoiceData | null>(null);
+  const [paymentAccessToken, setPaymentAccessToken] = useState<string>("");
 
   // Idempotency Key unik per checkout session & submission guard
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
@@ -556,6 +557,7 @@ export default function CheckoutForm({
 
       const orderId = orderRes.data?.id;
       if (!orderId) throw new Error("Gagal membuat pesanan.");
+      const accessToken = orderRes.data?.payment_access_token ?? "";
 
       // Upload berkas KTP & STNK jika dilampirkan
       if (ktpFile) {
@@ -568,7 +570,7 @@ export default function CheckoutForm({
       // Generate Tagihan & Token Pembayaran Midtrans Snap
       let createdInvoice: PublicInvoiceData | null = null;
       try {
-        const invRes = await generateInvoiceApi(orderId);
+        const invRes = await generateInvoiceApi(orderId, accessToken);
         if (invRes?.data) {
           createdInvoice = invRes.data;
         }
@@ -578,6 +580,7 @@ export default function CheckoutForm({
 
       // Pindahkan ke Langkah 3: Pembayaran Online Midtrans
       setOrderIdRef(orderId);
+      setPaymentAccessToken(accessToken);
       setInvoiceData(createdInvoice);
       setStep(3);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -600,6 +603,7 @@ export default function CheckoutForm({
     return (
       <CheckoutPaymentStep
         orderId={orderIdRef}
+        paymentAccessToken={paymentAccessToken}
         initialInvoice={invoiceData}
         checkoutData={checkoutData}
         formData={formData}

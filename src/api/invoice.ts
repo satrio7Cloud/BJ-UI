@@ -3,15 +3,26 @@ import type { InvoiceAPIResponse, InvoiceData, PublicInvoiceData } from '../type
 
 export type { InvoiceAPIResponse, InvoiceData, PublicInvoiceData };
 
+export interface PaymentLinkTokenData {
+    token: string;
+    expires_at: string;
+}
+
+const paymentTokenParams = (token?: string) => (token ? { params: { t: token } } : {});
+
 export const getInvoices = async (page: number = 1, limit: number = 10): Promise<InvoiceAPIResponse> => {
     return httpClient.get<InvoiceAPIResponse>('/invoices', {
         params: { page, limit },
     });
 };
 
-export const getInvoiceByOrderId = async (orderId: string): Promise<{ data: PublicInvoiceData; status: string }> => {
+export const getInvoiceByOrderId = async (
+    orderId: string,
+    token?: string,
+): Promise<{ data: PublicInvoiceData; status: string }> => {
     return httpClient.get<{ data: PublicInvoiceData; status: string }>(`/invoices/order/${orderId}`, {
         skipAuth: true,
+        ...paymentTokenParams(token),
     });
 };
 
@@ -20,22 +31,40 @@ export const getInvoiceByOrderId = async (orderId: string): Promise<{ data: Publ
  * Single-call, tanpa fallback try-catch — error dibiarkan propagate ke caller
  * agar penanganan gagal terpusat dan tidak terjadi double-submission.
  */
-export const generateInvoiceApi = async (orderId: string): Promise<{ data: PublicInvoiceData; status: string }> => {
+export const generateInvoiceApi = async (
+    orderId: string,
+    token?: string,
+): Promise<{ data: PublicInvoiceData; status: string }> => {
     return httpClient.post<{ data: PublicInvoiceData; status: string }>(
         '/invoices/customer',
         { order_id: orderId },
-        { idempotencyKey: true, skipAuth: true }
+        { idempotencyKey: true, skipAuth: true, ...paymentTokenParams(token) }
     );
 };
 
 /**
- * Sinkronisasi status invoice publik. Hanya menerima orderId (UUID).
+ * Sinkronisasi status invoice publik. Hanya menerima orderId (UUID) + token akses.
  */
-export const syncInvoiceStatusApi = async (orderId: string): Promise<{ data: PublicInvoiceData; status: string }> => {
+export const syncInvoiceStatusApi = async (
+    orderId: string,
+    token?: string,
+): Promise<{ data: PublicInvoiceData; status: string }> => {
     return httpClient.post<{ data: PublicInvoiceData; status: string }>(
         `/invoices/order/${orderId}/sync`,
         {},
-        { skipAuth: true }
+        { skipAuth: true, ...paymentTokenParams(token) }
+    );
+};
+
+/**
+ * Ambil token akses bertanda tangan untuk link pembayaran publik (butuh sesi admin).
+ */
+export const createPaymentLinkToken = async (
+    orderId: string,
+): Promise<{ data: PaymentLinkTokenData; status: string }> => {
+    return httpClient.post<{ data: PaymentLinkTokenData; status: string }>(
+        `/invoices/link/${orderId}`,
+        {}
     );
 };
 

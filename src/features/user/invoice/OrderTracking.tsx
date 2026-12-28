@@ -4,9 +4,10 @@ import { getPublicOrderTracking, type OrderActivity, type OrderStatusHistory } f
 
 interface Props {
   orderId: string;
+  token: string;
 }
 
-export default function OrderTracking({ orderId }: Props) {
+export default function OrderTracking({ orderId, token }: Props) {
   const [activity, setActivity] = useState<OrderActivity | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +17,7 @@ export default function OrderTracking({ orderId }: Props) {
       try {
         setIsLoading(true);
         setError(null);
-        const res = await getPublicOrderTracking(orderId);
+        const res = await getPublicOrderTracking(orderId, token);
         if (res?.data) {
           setActivity(res.data);
         }
@@ -28,10 +29,10 @@ export default function OrderTracking({ orderId }: Props) {
       }
     };
 
-    if (orderId) {
+    if (orderId && token) {
       fetchTracking();
     }
-  }, [orderId]);
+  }, [orderId, token]);
 
   if (isLoading) {
     return (

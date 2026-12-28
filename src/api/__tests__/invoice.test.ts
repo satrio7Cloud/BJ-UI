@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  createPaymentLinkToken,
   generateInvoiceApi,
   getAdminInvoiceByOrderId,
   getInvoiceByOrderId,
@@ -24,47 +25,60 @@ describe("api/invoice", () => {
     });
   });
 
-  it("mengambil invoice publik berdasarkan orderId tanpa auth", async () => {
+  it("mengambil invoice publik berdasarkan orderId tanpa auth dan menyertakan token", async () => {
     const getSpy = vi.spyOn(httpClient, "get").mockResolvedValue({
       status: "success",
       data: {},
     });
 
-    await getInvoiceByOrderId("order-123");
+    await getInvoiceByOrderId("order-123", "signed-token");
 
     expect(getSpy).toHaveBeenCalledWith("/invoices/order/order-123", {
       skipAuth: true,
+      params: { t: "signed-token" },
     });
   });
 
-  it("generate invoice publik memakai idempotency key dan tanpa auth", async () => {
+  it("generate invoice publik memakai idempotency key, tanpa auth, dan token akses", async () => {
     const postSpy = vi.spyOn(httpClient, "post").mockResolvedValue({
       status: "success",
       data: {},
     });
 
-    await generateInvoiceApi("order-123");
+    await generateInvoiceApi("order-123", "signed-token");
 
     expect(postSpy).toHaveBeenCalledWith(
       "/invoices/customer",
       { order_id: "order-123" },
-      { idempotencyKey: true, skipAuth: true },
+      { idempotencyKey: true, skipAuth: true, params: { t: "signed-token" } },
     );
   });
 
-  it("sinkronisasi status invoice publik tanpa auth", async () => {
+  it("sinkronisasi status invoice publik tanpa auth dan menyertakan token", async () => {
     const postSpy = vi.spyOn(httpClient, "post").mockResolvedValue({
       status: "success",
       data: {},
     });
 
-    await syncInvoiceStatusApi("order-123");
+    await syncInvoiceStatusApi("order-123", "signed-token");
 
     expect(postSpy).toHaveBeenCalledWith(
       "/invoices/order/order-123/sync",
       {},
-      { skipAuth: true },
+      { skipAuth: true, params: { t: "signed-token" } },
     );
+  });
+
+  it("membuat token link pembayaran lewat endpoint admin terproteksi", async () => {
+    const postSpy = vi.spyOn(httpClient, "post").mockResolvedValue({
+      status: "success",
+      data: { token: "fresh-token", expires_at: "2027-01-01T00:00:00Z" },
+    });
+
+    await createPaymentLinkToken("order-123");
+
+    expect(postSpy).toHaveBeenCalledWith("/invoices/link/order-123", {});
+    expect(postSpy.mock.calls[0][2]).toBeUndefined();
   });
 
   it("detail dan sync invoice admin memakai sesi admin (tanpa skipAuth)", async () => {

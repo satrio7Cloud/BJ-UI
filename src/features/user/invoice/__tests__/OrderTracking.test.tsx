@@ -27,7 +27,7 @@ describe("OrderTracking", () => {
       },
     });
 
-    render(<OrderTracking orderId="order-123" />);
+    render(<OrderTracking orderId="order-123" token="signed-token" />);
 
     expect(
       screen.getByText("Memuat rincian pelacakan..."),
@@ -37,7 +37,10 @@ describe("OrderTracking", () => {
       expect(screen.getByText("Pelacakan Status Pesanan")).toBeTruthy();
     });
 
-    expect(mockedGetTracking).toHaveBeenCalledWith("order-123");
+    expect(mockedGetTracking).toHaveBeenCalledWith(
+      "order-123",
+      "signed-token",
+    );
     expect(screen.getByText("Pending")).toBeTruthy();
     expect(screen.getByText("Processing")).toBeTruthy();
 
@@ -57,7 +60,7 @@ describe("OrderTracking", () => {
       },
     });
 
-    render(<OrderTracking orderId="order-123" />);
+    render(<OrderTracking orderId="order-123" token="signed-token" />);
 
     await waitFor(() => {
       expect(
@@ -69,7 +72,7 @@ describe("OrderTracking", () => {
   it("menampilkan state error jika pelacakan gagal dimuat", async () => {
     mockedGetTracking.mockRejectedValue(new Error("network"));
 
-    render(<OrderTracking orderId="order-123" />);
+    render(<OrderTracking orderId="order-123" token="signed-token" />);
 
     await waitFor(() => {
       expect(screen.getByText("Data Tidak Ditemukan")).toBeTruthy();

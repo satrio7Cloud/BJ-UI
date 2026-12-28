@@ -1,4 +1,5 @@
 import { getPublicAppUrl } from "../../api/config";
+import { buildPaymentUrl } from "./paymentLink";
 
 export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER?.trim() ?? "";
 
@@ -37,6 +38,7 @@ export interface PaymentReceiptMessageData {
   deliveryMethod?: string;
   officeName?: string;
   trackingUrl?: string;
+  paymentToken?: string;
 }
 
 /**
@@ -47,7 +49,7 @@ export const formatPaymentReceiptMessage = (data: PaymentReceiptMessageData): st
   const trackingLink =
     data.trackingUrl ||
     (data.orderId
-      ? `${getPublicAppUrl()}/pay/${data.orderId}`
+      ? buildPaymentUrl(data.orderId, data.paymentToken)
       : `${getPublicAppUrl()}`);
 
   const lines = [

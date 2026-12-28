@@ -13,7 +13,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-import { getPublicAppUrl } from "../../../../api/config";
 import { type CompanyProfile } from "../../../../api/companyProfile";
 import {
   getInvoiceByOrderId,
@@ -23,6 +22,10 @@ import {
 import Button from "../../../../shared/components/Button";
 import { ensureSnapLoaded } from "../../../../shared/utils/midtrans";
 import {
+  buildPaymentPath,
+  buildPaymentUrl,
+} from "../../../../shared/utils/paymentLink";
+import {
   createWhatsappLink,
   formatPaymentReceiptMessage,
   WHATSAPP_NUMBER,
@@ -31,6 +34,7 @@ import { type CheckoutData, type CheckoutFormData } from "../types";
 
 interface CheckoutPaymentStepProps {
   orderId: string;
+  paymentAccessToken: string;
   initialInvoice?: PublicInvoiceData | null;
   checkoutData: CheckoutData;
   formData: CheckoutFormData;
@@ -42,6 +46,7 @@ interface CheckoutPaymentStepProps {
 
 export default function CheckoutPaymentStep({
   orderId,
+  paymentAccessToken,
   initialInvoice,
   checkoutData,
   formData,
@@ -68,9 +73,9 @@ export default function CheckoutPaymentStep({
         if (!silent) setIsChecking(true);
         let res;
         try {
-          res = await syncInvoiceStatusApi(orderId);
+          res = await syncInvoiceStatusApi(orderId, paymentAccessToken);
         } catch {
-          res = await getInvoiceByOrderId(orderId);
+          res = await getInvoiceByOrderId(orderId, paymentAccessToken);
         }
 
         if (res?.data) {
@@ -93,7 +98,7 @@ export default function CheckoutPaymentStep({
         setIsChecking(false);
       }
     },
-    [orderId],
+    [orderId, paymentAccessToken],
   );
 
   const paymentToken = invoice?.payment_token;
@@ -208,7 +213,7 @@ export default function CheckoutPaymentStep({
     totalCost: displayTotal,
     deliveryMethod: deliveryMethodName,
     officeName: officeProfile?.office_name,
-    trackingUrl: `${getPublicAppUrl()}/pay/${orderId}`,
+    trackingUrl: buildPaymentUrl(orderId, paymentAccessToken),
   });
 
   const targetCustomerPhone = formData.phone_number || "";
@@ -366,7 +371,9 @@ export default function CheckoutPaymentStep({
 
                   <button
                     type="button"
-                    onClick={() => navigate(`/pay/${orderId}`)}
+                    onClick={() =>
+                      navigate(buildPaymentPath(orderId, paymentAccessToken))
+                    }
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 font-bold text-xs shadow-2xs transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
                     <Receipt className="w-4 h-4" />

@@ -10,12 +10,16 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
-import { getPublicAppUrl } from "../../../../api/config";
-import { syncInvoiceAdminApi, type InvoiceData } from "../../../../api/invoice";
+import {
+  createPaymentLinkToken,
+  syncInvoiceAdminApi,
+  type InvoiceData,
+} from "../../../../api/invoice";
 import Button from "../../../../shared/components/Button";
+import { buildPaymentUrl } from "../../../../shared/utils/paymentLink";
 import {
   createWhatsappLink,
   formatPaymentReceiptMessage,
@@ -29,27 +33,51 @@ interface Props {
 
 export default function InvoiceDetailPanel({ invoice, onClose, onRefresh }: Props) {
   const [isSyncing, setIsSyncing] = useState(false);
+  const [linkToken, setLinkToken] = useState<{ orderId: string; token: string } | null>(null);
+  const invoiceOrderId = invoice?.order_id;
+
+  useEffect(() => {
+    if (!invoiceOrderId) return;
+    let cancelled = false;
+    createPaymentLinkToken(invoiceOrderId)
+      .then((res) => {
+        const token = res?.data?.token;
+        if (!cancelled && token) {
+          setLinkToken({ orderId: invoiceOrderId, token });
+        }
+      })
+      .catch((err: unknown) => {
+        if (import.meta.env.DEV) {
+          console.warn("Gagal membuat token link pembayaran", err);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [invoiceOrderId]);
+
   if (!invoice) return null;
 
+  const paymentToken =
+    linkToken?.orderId === invoice.order_id ? linkToken.token : "";
   const mappedStatus: string =
     invoice.payment_status?.toLowerCase() === "paid" ? "lunas" : "menunggu";
   const isPending = mappedStatus === "menunggu";
 
-  const receiptMessage = invoice
-    ? formatPaymentReceiptMessage({
-        customerName: invoice.customer_name || "",
-        invoiceNumber: invoice.invoice_number,
-        orderId: invoice.order_id,
-        serviceName: invoice.service_name || "",
-        plateNumber: invoice.vehicle_plate || "",
-        totalCost: invoice.total_cost || 0,
-        trackingUrl: `${getPublicAppUrl()}/pay/${invoice.order_id}`,
-      })
-    : "";
+  const receiptMessage = formatPaymentReceiptMessage({
+    customerName: invoice.customer_name || "",
+    invoiceNumber: invoice.invoice_number,
+    orderId: invoice.order_id,
+    serviceName: invoice.service_name || "",
+    plateNumber: invoice.vehicle_plate || "",
+    totalCost: invoice.total_cost || 0,
+    trackingUrl: buildPaymentUrl(invoice.order_id, paymentToken),
+  });
 
-  const customerWaLink = invoice?.customer_phone
-    ? createWhatsappLink(receiptMessage, invoice.customer_phone)
-    : "";
+  const customerWaLink =
+    invoice?.customer_phone && paymentToken
+      ? createWhatsappLink(receiptMessage, invoice.customer_phone)
+      : "";
 
   const handleSyncMidtrans = async () => {
     try {

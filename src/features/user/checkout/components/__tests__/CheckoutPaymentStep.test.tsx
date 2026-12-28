@@ -104,11 +104,13 @@ const invoice: PublicInvoiceData = {
 function renderStep(overrides?: {
   initialInvoice?: PublicInvoiceData | null;
   onFinish?: () => void;
+  paymentAccessToken?: string;
 }) {
   return render(
     <MemoryRouter>
       <CheckoutPaymentStep
         orderId="order-123"
+        paymentAccessToken={overrides?.paymentAccessToken ?? "signed-token"}
         initialInvoice={overrides?.initialInvoice ?? invoice}
         checkoutData={checkoutData}
         formData={formData}
@@ -173,6 +175,11 @@ describe("CheckoutPaymentStep", () => {
     expect(screen.getByText("Pembayaran Berhasil Diterima!")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Bayar Sekarang/i })).toBeNull();
 
+    const receiptLink = screen.getByRole("link", {
+      name: /Kirim Bukti Pembayaran ke WhatsApp Saya/i,
+    });
+    expect(receiptLink.getAttribute("href")).toContain("t%3Dsigned-token");
+
     fireEvent.click(screen.getByRole("button", { name: "Selesai" }));
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
@@ -187,6 +194,7 @@ describe("CheckoutPaymentStep", () => {
       <MemoryRouter>
         <CheckoutPaymentStep
           orderId="order-123"
+          paymentAccessToken="signed-token"
           initialInvoice={null}
           checkoutData={checkoutData}
           formData={formData}
@@ -197,7 +205,7 @@ describe("CheckoutPaymentStep", () => {
     );
 
     await waitFor(() => {
-      expect(mockedSync).toHaveBeenCalledWith("order-123");
+      expect(mockedSync).toHaveBeenCalledWith("order-123", "signed-token");
     });
     expect(screen.getByText("INV-CHECKOUT-001")).toBeTruthy();
   });

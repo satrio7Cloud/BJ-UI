@@ -185,9 +185,11 @@ export function useCreateOrderSubmit(params: CreateOrderSubmitParams) {
       });
 
       const newOrderId = createdOrderRes?.data?.id;
+      const paymentAccessToken =
+        createdOrderRes?.data?.payment_access_token ?? "";
       if (newOrderId) {
         try {
-          await generateInvoiceApi(newOrderId);
+          await generateInvoiceApi(newOrderId, paymentAccessToken);
         } catch (invErr) {
           if (import.meta.env.DEV)
             console.warn("Gagal auto-generate invoice saat admin order:", invErr);

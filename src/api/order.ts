@@ -23,9 +23,13 @@ export const getOrderActivity = async (orderId: string): Promise<{ data: OrderAc
     return httpClient.get<{ data: OrderActivity; status: string }>(`/orders/${orderId}`);
 };
 
-export const getPublicOrderTracking = async (orderId: string): Promise<{ data: OrderActivity; status: string }> => {
+export const getPublicOrderTracking = async (
+    orderId: string,
+    token?: string,
+): Promise<{ data: OrderActivity; status: string }> => {
     return httpClient.get<{ data: OrderActivity; status: string }>(`/orders/track/${orderId}`, {
         skipAuth: true,
+        ...(token ? { params: { t: token } } : {}),
     });
 };
 
@@ -62,11 +66,17 @@ export const getOrderDocuments = async (orderId: string): Promise<OrderDocument[
     }
 };
 
+export interface CreateOrderResponseData {
+    id: string;
+    payment_access_token?: string;
+    payment_access_expires_at?: string;
+}
+
 export const createOrderApi = async (
     data: CreateOrderRequest,
     idempotencyKey?: string
-): Promise<{ data: { id: string }; message: string; status: string }> => {
-    return httpClient.post<{ data: { id: string }; message: string; status: string }>(
+): Promise<{ data: CreateOrderResponseData; message: string; status: string }> => {
+    return httpClient.post<{ data: CreateOrderResponseData; message: string; status: string }>(
         '/orders/customer',
         data,
         { idempotencyKey: idempotencyKey ?? true }
@@ -75,8 +85,8 @@ export const createOrderApi = async (
 
 export const createOrderAdminApi = async (
     data: CreateOrderAdminRequest
-): Promise<{ data: { id: string }; message: string; status: string }> => {
-    return httpClient.post<{ data: { id: string }; message: string; status: string }>(
+): Promise<{ data: CreateOrderResponseData; message: string; status: string }> => {
+    return httpClient.post<{ data: CreateOrderResponseData; message: string; status: string }>(
         '/orders/admin',
         data,
         { idempotencyKey: true }

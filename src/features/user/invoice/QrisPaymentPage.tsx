@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
+import { ApiError } from "../../../api/apiError";
 import {
   generateInvoiceApi,
   getInvoiceByOrderId,
@@ -26,6 +27,8 @@ import OrderTracking from "./OrderTracking";
 
 export default function QrisPaymentPage() {
   const { orderId } = useParams<{ orderId: string }>();
+  const [searchParams] = useSearchParams();
+  const paymentToken = searchParams.get("t")?.trim() ?? "";
   const { profile: officeProfile } = useCompanyProfile();
   const [invoice, setInvoice] = useState<PublicInvoiceData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -34,14 +37,20 @@ export default function QrisPaymentPage() {
 
   const fetchInvoiceDetails = useCallback(
     async (showToast = false) => {
-      if (!orderId) return;
+      if (!orderId || !paymentToken) return;
       try {
         if (showToast) setIsChecking(true);
         let res;
         try {
-          res = await syncInvoiceStatusApi(orderId);
-        } catch {
-          res = await getInvoiceByOrderId(orderId);
+          res = await syncInvoiceStatusApi(orderId, paymentToken);
+        } catch (syncErr: unknown) {
+          if (
+            syncErr instanceof ApiError &&
+            (syncErr.status === 401 || syncErr.status === 403 || syncErr.status === 410)
+          ) {
+            throw syncErr;
+          }
+          res = await getInvoiceByOrderId(orderId, paymentToken);
         }
 
         let invoiceData = res?.data;
@@ -53,7 +62,7 @@ export default function QrisPaymentPage() {
           invoiceData.payment_status?.toUpperCase() !== "PAID"
         ) {
           try {
-            const genRes = await generateInvoiceApi(orderId);
+            const genRes = await generateInvoiceApi(orderId, paymentToken);
             if (genRes?.data) {
               invoiceData = genRes.data;
             }
@@ -65,7 +74,7 @@ export default function QrisPaymentPage() {
         // Jika invoice sama sekali belum ada, coba generate baru
         if (!invoiceData) {
           try {
-            const genRes = await generateInvoiceApi(orderId);
+            const genRes = await generateInvoiceApi(orderId, paymentToken);
             if (genRes?.data) {
               invoiceData = genRes.data;
             }
@@ -76,6 +85,7 @@ export default function QrisPaymentPage() {
 
         if (invoiceData) {
           setInvoice(invoiceData);
+          setError(null);
           if (showToast) {
             if (invoiceData.payment_status?.toUpperCase() === "PAID") {
               toast.success("Pembayaran Terdeteksi: LUNAS!");
@@ -90,17 +100,34 @@ export default function QrisPaymentPage() {
         }
       } catch (err: unknown) {
         if (import.meta.env.DEV) console.error("Gagal mengambil data tagihan:", err);
-        setError("Gagal memuat rincian pembayaran. Silakan coba lagi.");
+        if (err instanceof ApiError && err.status === 410) {
+          setError(
+            "Tautan pembayaran sudah kedaluwarsa. Silakan hubungi admin untuk mendapatkan tautan baru."
+          );
+        } else if (
+          err instanceof ApiError &&
+          (err.status === 401 || err.status === 403)
+        ) {
+          setError(
+            "Tautan pembayaran tidak valid. Silakan hubungi admin untuk mendapatkan tautan baru."
+          );
+        } else {
+          setError("Gagal memuat rincian pembayaran. Silakan coba lagi.");
+        }
       } finally {
         setIsLoading(false);
         setIsChecking(false);
       }
     },
-    [orderId],
+    [orderId, paymentToken],
   );
 
   const handleBayarSekarang = async () => {
     if (!invoice && !orderId) return;
+    if (!orderId || !paymentToken) {
+      toast.error("Tautan pembayaran tidak valid.");
+      return;
+    }
 
     let token = invoice?.payment_token;
 
@@ -108,7 +135,7 @@ export default function QrisPaymentPage() {
     if (!token && orderId) {
       try {
         setIsChecking(true);
-        const genRes = await generateInvoiceApi(orderId);
+        const genRes = await generateInvoiceApi(orderId, paymentToken);
         if (genRes?.data?.payment_token) {
           token = genRes.data.payment_token;
           setInvoice(genRes.data);
@@ -166,10 +193,12 @@ export default function QrisPaymentPage() {
   };
 
   useEffect(() => {
-    fetchInvoiceDetails();
-  }, [orderId, fetchInvoiceDetails]);
+    if (orderId && paymentToken) {
+      fetchInvoiceDetails();
+    }
+  }, [orderId, paymentToken, fetchInvoiceDetails]);
 
-  if (isLoading) {
+  if (isLoading && paymentToken) {
     return (
       <div className="min-h-screen bg-transparent relative flex flex-col justify-center items-center p-4">
         <Loader2 className="w-8 h-8 animate-spin text-emerald-600 mb-4" />
@@ -180,17 +209,31 @@ export default function QrisPaymentPage() {
     );
   }
 
-  if (error || !invoice) {
+  const displayError =
+    error ||
+    (!paymentToken
+      ? "Tautan pembayaran tidak valid. Silakan hubungi admin untuk mendapatkan tautan baru."
+      : null);
+
+  if (displayError || !invoice) {
+    const isExpiredLink = displayError?.toLowerCase().includes("kedaluwarsa");
+    const isInvalidLink = displayError
+      ?.toLowerCase()
+      .includes("tautan pembayaran");
     return (
       <div className="min-h-screen bg-transparent relative flex flex-col justify-center items-center p-4 text-center">
         <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4">
           <AlertCircle size={32} />
         </div>
         <h2 className="text-lg font-bold text-slate-800">
-          Pembayaran Tidak Ditemukan
+          {isExpiredLink
+            ? "Tautan Pembayaran Kedaluwarsa"
+            : isInvalidLink
+              ? "Tautan Pembayaran Tidak Valid"
+              : "Pembayaran Tidak Ditemukan"}
         </h2>
         <p className="text-sm text-slate-500 max-w-sm mt-1">
-          {error ||
+          {displayError ||
             "Maaf, tautan pembayaran ini tidak valid atau telah kedaluwarsa."}
         </p>
       </div>
@@ -510,7 +553,9 @@ export default function QrisPaymentPage() {
         </div>
 
         {/* ORDER TRACKING (CUSTOMER VIEW) */}
-        {invoice.order_id && <OrderTracking orderId={invoice.order_id} />}
+        {invoice.order_id && (
+          <OrderTracking orderId={invoice.order_id} token={paymentToken} />
+        )}
 
         {/* FOOTER NOTICE */}
         <div className="text-center text-[10px] text-slate-400">

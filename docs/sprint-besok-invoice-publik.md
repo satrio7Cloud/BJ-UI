@@ -1,6 +1,6 @@
 # Catatan Sprint Besok — Hardening Endpoint Invoice Publik (`/pay/:orderId`)
 
-Status: **selesai dikerjakan** (2026-12-28), kecuali P2 opsional (ditunda).
+Status: **selesai dikerjakan** (2026-12-28), termasuk P2 signed expiring token.
 Scope utama: **BE (`bj-be/internal/domain/invoice`, `bj-be/middleware`)**, dengan penyesuaian kecil di FE (`BJ-UI`) jika bentuk response/route berubah.
 
 ## Konteks hasil audit
@@ -44,9 +44,11 @@ Scope utama: **BE (`bj-be/internal/domain/invoice`, `bj-be/middleware`)**, denga
 - [x] Idempotensi yang sudah ada dipertahankan (jika `PaymentToken` sudah ada → return existing).
 - [x] Pastikan order tidak valid / tidak ditemukan mengembalikan error yang aman (tanpa bocor detail internal).
 
-### P2 (opsional, tunda bila tidak ada kebutuhan)
-- [ ] Signed expiring token di link `/pay/:orderId?t=...` (HMAC di BE, update pembuatan link WA di FE) — **ditunda**.
-  - Perlu perubahan BE + FE dan penanganan link kedaluwarsa; dampak UX lebih besar.
+### P2 — Signed expiring token link pembayaran publik
+- [x] Token HMAC-SHA256 (`v1.<payload>.<signature>`) berisi `sub` (order ID) dan `exp`, secret dari `PAYMENT_TOKEN_SECRET` (fallback `JWT_SECRET`), TTL default 168 jam (`PAYMENT_LINK_TTL_HOURS`).
+- [x] Token dikembalikan saat create order customer/admin (`data.payment_access_token`, `payment_access_expires_at`) dan bisa dibuat ulang lewat endpoint admin terproteksi `POST /api/v1/invoices/link/:orderId`.
+- [x] Endpoint publik pembayaran (`GET /invoices/order/:orderId`, `POST /invoices/order/:orderId/sync`, `POST /invoices/customer`, `POST /invoices`) dan tracking (`GET /orders/track/:orderId`) mewajibkan token valid via query `?t=` atau header `X-Payment-Token`; token invalid 401, kadaluarsa 410.
+- [x] FE menyimpan token dari create order/endpoint admin, menambahkan `?t=...` pada semua link `/pay/:orderId` (WA, navigasi checkout, struk admin, tracking publik), dan menampilkan pesan tautan tidak valid/kedaluwarsa di halaman pembayaran.
 
 ## Implementasi (2026-12-28)
 

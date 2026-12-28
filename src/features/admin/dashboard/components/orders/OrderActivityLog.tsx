@@ -1,10 +1,15 @@
 import { AlertCircle, CheckCircle2, Clock, ExternalLink, Image as ImageIcon, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { getPublicAppUrl } from "../../../../../api/config";
-import { generateInvoiceApi, getAdminInvoiceByOrderId, type InvoiceData } from "../../../../../api/invoice";
+import {
+    createPaymentLinkToken,
+    generateInvoiceApi,
+    getAdminInvoiceByOrderId,
+    type InvoiceData,
+} from "../../../../../api/invoice";
 import { getOrderActivity, getOrderDocuments, updateOrderStatus, verifyCustomerDocument, type OrderActivity, type OrderDocument } from "../../../../../api/order";
 import Button from "../../../../../shared/components/Button";
+import { buildPaymentUrl } from "../../../../../shared/utils/paymentLink";
 
 interface Props {
     orderId: string;
@@ -24,6 +29,8 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
 
     const [invoice, setInvoice] = useState<InvoiceData | null>(null);
     const [isGeneratingInvoice, setIsGeneratingInvoice] = useState(false);
+    const [linkToken, setLinkToken] = useState<{ orderId: string; token: string } | null>(null);
+    const paymentToken = linkToken?.orderId === orderId ? linkToken.token : null;
 
     const fetchActivity = useCallback(async () => {
         try {
@@ -98,10 +105,39 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
         }
     };
 
+    useEffect(() => {
+        if (!orderId) return;
+        let cancelled = false;
+        createPaymentLinkToken(orderId)
+            .then(res => {
+                const token = res?.data?.token;
+                if (!cancelled && token) {
+                    setLinkToken({ orderId, token });
+                }
+            })
+            .catch(err => {
+                if (import.meta.env.DEV) console.warn("Gagal membuat token link pembayaran", err);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [orderId]);
+
     const handleGenerateInvoice = async () => {
         try {
             setIsGeneratingInvoice(true);
-            await generateInvoiceApi(orderId);
+            let token = paymentToken;
+            if (!token) {
+                const tokenRes = await createPaymentLinkToken(orderId);
+                token = tokenRes?.data?.token ?? null;
+                if (token) {
+                    setLinkToken({ orderId, token });
+                }
+            }
+            if (!token) {
+                throw new Error("Gagal menyiapkan tautan pembayaran.");
+            }
+            await generateInvoiceApi(orderId, token);
             toast.success("Tagihan berhasil dibuat!");
 
             // Fetch the newly created invoice
@@ -257,10 +293,18 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                         </div>
 
                         {(() => {
+                            if (!paymentToken) {
+                                return (
+                                    <span className="text-xs text-blue-700 dark:text-blue-300">
+                                        Menyiapkan tautan pembayaran...
+                                    </span>
+                                );
+                            }
                             const cleanPhone = (invoice.customer_phone || "").replace(/\D/g, "");
                             const targetPhone = cleanPhone.startsWith("0") ? `62${cleanPhone.slice(1)}` : cleanPhone;
+                            const paymentUrl = buildPaymentUrl(orderId, paymentToken);
                             const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(
-                                `Halo ${invoice.customer_name || ""}, dokumen pesanan Anda telah kami verifikasi dan disetujui.\n\nSilakan selesaikan pembayaran resmi Anda melalui link berikut:\n${getPublicAppUrl()}/pay/${orderId}\n\nTerima kasih.`
+                                `Halo ${invoice.customer_name || ""}, dokumen pesanan Anda telah kami verifikasi dan disetujui.\n\nSilakan selesaikan pembayaran resmi Anda melalui link berikut:\n${paymentUrl}\n\nTerima kasih.`
                             )}`;
 
                             return (

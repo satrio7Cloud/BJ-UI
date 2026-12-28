@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PublicInvoiceData } from "../../../../types";
 import QrisPaymentPage from "../QrisPaymentPage";
+import { ApiError } from "../../../../api/apiError";
 import {
   generateInvoiceApi,
   getInvoiceByOrderId,
@@ -79,9 +80,10 @@ const baseInvoice: PublicInvoiceData = {
   total_cost: 160000,
 };
 
-function renderPage(orderId = "order-123") {
+function renderPage(orderId = "order-123", token = "signed-token") {
+  const query = token ? `?t=${encodeURIComponent(token)}` : "";
   return render(
-    <MemoryRouter initialEntries={[`/pay/${orderId}`]}>
+    <MemoryRouter initialEntries={[`/pay/${orderId}${query}`]}>
       <Routes>
         <Route path="/pay/:orderId" element={<QrisPaymentPage />} />
       </Routes>
@@ -122,7 +124,7 @@ describe("QrisPaymentPage", () => {
     expect(screen.getByText("Budi Santoso")).toBeTruthy();
     expect(screen.getByText("Menunggu Pembayaran")).toBeTruthy();
     expect(screen.getByText("Lacak Pesanan: order-123")).toBeTruthy();
-    expect(mockedSync).toHaveBeenCalledWith("order-123");
+    expect(mockedSync).toHaveBeenCalledWith("order-123", "signed-token");
 
     fireEvent.click(screen.getByRole("button", { name: /Bayar Sekarang/i }));
 
@@ -172,7 +174,7 @@ describe("QrisPaymentPage", () => {
     await waitFor(() => {
       expect(screen.getByText("INV-2026-001")).toBeTruthy();
     });
-    expect(mockedGenerate).toHaveBeenCalledWith("order-123");
+    expect(mockedGenerate).toHaveBeenCalledWith("order-123", "signed-token");
   });
 
   it("menampilkan pesan error jika invoice gagal dimuat", async () => {
@@ -186,6 +188,57 @@ describe("QrisPaymentPage", () => {
     });
     expect(
       screen.getByText("Gagal memuat rincian pembayaran. Silakan coba lagi."),
+    ).toBeTruthy();
+  });
+
+  it("menampilkan pesan kedaluwarsa jika token link sudah kadaluarsa", async () => {
+    mockedSync.mockRejectedValue(
+      new ApiError("tautan pembayaran sudah kedaluwarsa", 410),
+    );
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Tautan Pembayaran Kedaluwarsa"),
+      ).toBeTruthy();
+    });
+    expect(
+      screen.getByText(
+        "Tautan pembayaran sudah kedaluwarsa. Silakan hubungi admin untuk mendapatkan tautan baru.",
+      ),
+    ).toBeTruthy();
+    expect(mockedGetByOrderId).not.toHaveBeenCalled();
+  });
+
+  it("menampilkan tautan tidak valid dan tidak memanggil API jika token tidak ada", async () => {
+    renderPage("order-123", "");
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Tautan Pembayaran Tidak Valid"),
+      ).toBeTruthy();
+    });
+    expect(mockedSync).not.toHaveBeenCalled();
+    expect(mockedGetByOrderId).not.toHaveBeenCalled();
+  });
+
+  it("menampilkan pesan tautan tidak valid jika token ditolak (401)", async () => {
+    mockedSync.mockRejectedValue(
+      new ApiError("tautan pembayaran tidak valid", 401),
+    );
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Tautan Pembayaran Tidak Valid"),
+      ).toBeTruthy();
+    });
+    expect(
+      screen.getByText(
+        "Tautan pembayaran tidak valid. Silakan hubungi admin untuk mendapatkan tautan baru.",
+      ),
     ).toBeTruthy();
   });
 });
