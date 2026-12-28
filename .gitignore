@@ -20,6 +20,9 @@ dist-ssr
 # Backup
 .akatsuki-backup/
 
+# Catatan sprint lokal
+docs/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
