@@ -2,7 +2,7 @@ import { AlertCircle, CheckCircle2, Clock, ExternalLink, Image as ImageIcon, Ref
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { getPublicAppUrl } from "../../../../../api/config";
-import { generateInvoiceApi, getInvoiceByOrderId, type InvoiceData } from "../../../../../api/invoice";
+import { generateInvoiceApi, getAdminInvoiceByOrderId, type InvoiceData } from "../../../../../api/invoice";
 import { getOrderActivity, getOrderDocuments, updateOrderStatus, verifyCustomerDocument, type OrderActivity, type OrderDocument } from "../../../../../api/order";
 import Button from "../../../../../shared/components/Button";
 
@@ -56,7 +56,7 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
                 })
                 .finally(() => setIsDocLoading(false));
 
-            getInvoiceByOrderId(orderId)
+            getAdminInvoiceByOrderId(orderId)
                 .then(res => {
                     if (res?.data) setInvoice(res.data);
                 })
@@ -105,7 +105,7 @@ export default function OrderActivityLog({ orderId, onStatusChange }: Props) {
             toast.success("Tagihan berhasil dibuat!");
 
             // Fetch the newly created invoice
-            const res = await getInvoiceByOrderId(orderId);
+            const res = await getAdminInvoiceByOrderId(orderId);
             if (res?.data) setInvoice(res.data);
 
         } catch (err: any) {

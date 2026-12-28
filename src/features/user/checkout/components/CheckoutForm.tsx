@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useLocation } from "react-router-dom";
 import { generateIdempotencyKey } from "../../../../api/httpClient";
-import { generateInvoiceApi, type InvoiceData } from "../../../../api/invoice";
+import { generateInvoiceApi, type PublicInvoiceData } from "../../../../api/invoice";
 import { createOrderApi, uploadCustomerDocument } from "../../../../api/order";
 import { getShippingRates, type ShippingRate } from "../../../../api/shipping";
 import { getModels, type VehicleModel } from "../../../../api/vehicle";
@@ -115,7 +115,7 @@ export default function CheckoutForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderIdRef, setOrderIdRef] = useState<string | null>(null);
-  const [invoiceData, setInvoiceData] = useState<InvoiceData | null>(null);
+  const [invoiceData, setInvoiceData] = useState<PublicInvoiceData | null>(null);
 
   // Idempotency Key unik per checkout session & submission guard
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
@@ -555,7 +555,7 @@ export default function CheckoutForm({
       }
 
       // Generate Tagihan & Token Pembayaran Midtrans Snap
-      let createdInvoice: InvoiceData | null = null;
+      let createdInvoice: PublicInvoiceData | null = null;
       try {
         const invRes = await generateInvoiceApi(orderId);
         if (invRes?.data) {

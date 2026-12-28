@@ -1,6 +1,6 @@
 # Catatan Sprint Besok — Hardening Endpoint Invoice Publik (`/pay/:orderId`)
 
-Status: **belum dikerjakan**, hanya rencana.
+Status: **selesai dikerjakan** (2026-12-28), kecuali P2 opsional (ditunda).
 Scope utama: **BE (`bj-be/internal/domain/invoice`, `bj-be/middleware`)**, dengan penyesuaian kecil di FE (`BJ-UI`) jika bentuk response/route berubah.
 
 ## Konteks hasil audit
@@ -16,37 +16,47 @@ Scope utama: **BE (`bj-be/internal/domain/invoice`, `bj-be/middleware`)**, denga
 ## Checklist perbaikan (urut prioritas)
 
 ### P0 — Minimize PII di response publik
-- [ ] Pisahkan DTO response **publik** vs **admin/internal** di `internal/domain/invoice/dto/invoice_dto.go` (jangan ubah DTO yang dipakai halaman admin invoice).
-- [ ] Hapus `customer_email` dari response publik (tidak dipakai FE).
-- [ ] `customer_phone`: mask atau hapus dari response publik. FE memakainya di `QrisPaymentPage.tsx:213` untuk tombol kirim bukti via WhatsApp — sesuaikan UI (hapus tombol / tampilkan versi mask).
-- [ ] Field yang memang dibutuhkan untuk pembayaran tetap ada: `payment_token`, `payment_url`, `qris_payload`, nominal, nama, plat, service, status.
-- [ ] Pastikan field yang tidak perlu (mis. `invoice_id` internal) tidak diekspos ke publik bila tidak dipakai FE.
+- [x] Pisahkan DTO response **publik** vs **admin/internal** di `internal/domain/invoice/dto/invoice_dto.go` (jangan ubah DTO yang dipakai halaman admin invoice).
+- [x] Hapus `customer_email` dari response publik (tidak dipakai FE).
+- [x] `customer_phone`: mask atau hapus dari response publik. FE memakainya di `QrisPaymentPage.tsx:213` untuk tombol kirim bukti via WhatsApp — sesuaikan UI (hapus tombol / tampilkan versi mask).
+- [x] Field yang memang dibutuhkan untuk pembayaran tetap ada: `payment_token`, `payment_url`, `qris_payload`, nominal, nama, plat, service, status.
+- [x] Pastikan field yang tidak perlu (mis. `invoice_id` internal) tidak diekspos ke publik bila tidak dipakai FE.
 
 ### P0 — Batasi sync publik hanya by `orderId` UUID
-- [ ] Di `SyncInvoiceStatus` (`internal/domain/invoice/usecase/invoice_usecase.go`), untuk route publik **jangan** fallback ke `GetByInvoiceNumber` / `GetByID`.
+- [x] Di `SyncInvoiceStatus` (`internal/domain/invoice/usecase/invoice_usecase.go`), untuk route publik **jangan** fallback ke `GetByInvoiceNumber` / `GetByID`.
   - Alasan: invoice number formatnya `INV-YYYYMMDD-<8 hex pertama UUID order>` → entropi 32-bit, lebih lemah dari UUID penuh; kalau nomor invoice bocor, endpoint publik membuka detail lengkap + `order_id` asli.
-- [ ] Route publik cukup `GET/POST /invoices/order/:orderId/sync` (UUID), atau hapus route publik `/invoices/:id/sync` (`internal/domain/invoice/routes/invoice_routes.go`).
-- [ ] Endpoint admin yang terproteksi tetap boleh mendukung lookup by invoice number / invoice ID.
-- [ ] Sinkronkan FE `src/api/invoice.ts` (`syncInvoiceStatusApi`) jika path berubah.
+- [x] Route publik cukup `GET/POST /invoices/order/:orderId/sync` (UUID), atau hapus route publik `/invoices/:id/sync` (`internal/domain/invoice/routes/invoice_routes.go`).
+- [x] Endpoint admin yang terproteksi tetap boleh mendukung lookup by invoice number / invoice ID.
+- [x] Sinkronkan FE `src/api/invoice.ts` (`syncInvoiceStatusApi`) jika path berubah.
 
 ### P0/P1 — GET publik jangan selalu memanggil Midtrans
-- [ ] `GetInvoiceByOrderID` saat ini otomatis memanggil `syncMidtransStatus` (CheckTransaction) setiap request untuk invoice belum PAID → amplifikasi outbound call dari endpoint publik.
-- [ ] Tambah cooldown/cache sync per invoice (mis. Redis key `invoice:sync:{id}` TTL 15–30 detik), **atau** jadikan GET read-only dan andalkan webhook Midtrans + tombol "Cek Status" (POST sync).
-- [ ] Hindari update DB di jalur GET publik bila memungkinkan.
+- [x] `GetInvoiceByOrderID` saat ini otomatis memanggil `syncMidtransStatus` (CheckTransaction) setiap request untuk invoice belum PAID → amplifikasi outbound call dari endpoint publik.
+- [x] Tambah cooldown/cache sync per invoice (mis. Redis key `invoice:sync:{id}` TTL 15–30 detik), **atau** jadikan GET read-only dan andalkan webhook Midtrans + tombol "Cek Status" (POST sync).
+- [x] Hindari update DB di jalur GET publik bila memungkinkan.
 
 ### P1 — Rate limit khusus endpoint pembayaran publik
-- [ ] Di `middleware/limiter.go`, tambah rule khusus (saat ini global `apiRateLimitMax = 300/menit/IP`, dipakai bersama semua endpoint).
-- [ ] Target endpoint: `/api/v1/invoices/order/...`, `/api/v1/invoices/:id/sync` (jika masih publik), `/api/v1/invoices/customer`.
-- [ ] Saran batas: 20–30 request/menit/IP (atau per `orderId`), tetap pakai Redis + fallback lokal.
+- [x] Di `middleware/limiter.go`, tambah rule khusus (saat ini global `apiRateLimitMax = 300/menit/IP`, dipakai bersama semua endpoint).
+- [x] Target endpoint: `/api/v1/invoices/order/...`, `/api/v1/invoices/:id/sync` (jika masih publik), `/api/v1/invoices/customer`.
+- [x] Saran batas: 20–30 request/menit/IP (atau per `orderId`), tetap pakai Redis + fallback lokal.
 
 ### P1 — Validasi `GenerateInvoice` publik
-- [ ] Hanya izinkan generate untuk order yang valid dan belum `PAID` / dibatalkan; nominal > 0.
-- [ ] Idempotensi yang sudah ada dipertahankan (jika `PaymentToken` sudah ada → return existing).
-- [ ] Pastikan order tidak valid / tidak ditemukan mengembalikan error yang aman (tanpa bocor detail internal).
+- [x] Hanya izinkan generate untuk order yang valid dan belum `PAID` / dibatalkan; nominal > 0.
+- [x] Idempotensi yang sudah ada dipertahankan (jika `PaymentToken` sudah ada → return existing).
+- [x] Pastikan order tidak valid / tidak ditemukan mengembalikan error yang aman (tanpa bocor detail internal).
 
 ### P2 (opsional, tunda bila tidak ada kebutuhan)
-- [ ] Signed expiring token di link `/pay/:orderId?t=...` (HMAC di BE, update pembuatan link WA di FE).
+- [ ] Signed expiring token di link `/pay/:orderId?t=...` (HMAC di BE, update pembuatan link WA di FE) — **ditunda**.
   - Perlu perubahan BE + FE dan penanganan link kedaluwarsa; dampak UX lebih besar.
+
+## Implementasi (2026-12-28)
+
+- BE: `PublicInvoiceResponse` (`internal/domain/invoice/dto/invoice_dto.go`) terpisah dari `InvoiceDetailResponse`; `customer_email` dan `invoice_id` dihapus, `customer_phone` dimask (`0812****7890`).
+- BE: route publik `GET /invoices/order/:orderId` kini read-only tanpa panggilan Midtrans; `GET/POST /invoices/order/:orderId/sync` hanya lookup by UUID orderId dengan cooldown 20 detik (Redis `invoice:sync:<id>` + fallback lokal); route publik `/:id/sync` dihapus.
+- BE: route admin terproteksi `GET /invoices/detail/:orderId` dan `POST /invoices/:id/sync` tetap mendukung DTO lengkap dan lookup by invoice number/ID/order ID.
+- BE: `GenerateInvoice` memvalidasi orderId UUID, status order (menolak Cancelled/Rejected/Completed), nominal > 0, dan tetap idempoten untuk invoice PAID/bertoken.
+- BE: rate limit khusus endpoint pembayaran publik 25 req/menit/IP (`middleware/limiter.go`).
+- FE: tipe `PublicInvoiceData`, `syncInvoiceStatusApi` diarahkan ke `/invoices/order/:orderId/sync`; tombol kirim bukti WA yang memakai nomor mentah dihapus/disesuaikan (QrisPaymentPage, CheckoutPaymentStep); admin memakai `getAdminInvoiceByOrderId` dan `syncInvoiceAdminApi`.
+- Test: unit test masking/DTO publik, klasifikasi rate limit, dan status order; `go test ./...`, `npm test`, `npm run build` lolos.
 
 ## Dampak ke FE (`BJ-UI`)
 

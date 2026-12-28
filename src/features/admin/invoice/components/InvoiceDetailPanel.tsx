@@ -14,7 +14,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { getPublicAppUrl } from "../../../../api/config";
-import { syncInvoiceStatusApi, type InvoiceData } from "../../../../api/invoice";
+import { syncInvoiceAdminApi, type InvoiceData } from "../../../../api/invoice";
 import Button from "../../../../shared/components/Button";
 import {
   createWhatsappLink,
@@ -54,7 +54,7 @@ export default function InvoiceDetailPanel({ invoice, onClose, onRefresh }: Prop
   const handleSyncMidtrans = async () => {
     try {
       setIsSyncing(true);
-      const res = await syncInvoiceStatusApi(invoice.order_id || invoice.invoice_id);
+      const res = await syncInvoiceAdminApi(invoice.invoice_id || invoice.order_id);
       if (res?.data?.payment_status?.toUpperCase() === "PAID") {
         toast.success("Status Pembayaran Terverifikasi: LUNAS!");
       } else {

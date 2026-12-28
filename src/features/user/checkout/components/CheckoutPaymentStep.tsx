@@ -18,7 +18,7 @@ import { type CompanyProfile } from "../../../../api/companyProfile";
 import {
   getInvoiceByOrderId,
   syncInvoiceStatusApi,
-  type InvoiceData,
+  type PublicInvoiceData,
 } from "../../../../api/invoice";
 import Button from "../../../../shared/components/Button";
 import { ensureSnapLoaded } from "../../../../shared/utils/midtrans";
@@ -31,7 +31,7 @@ import { type CheckoutData, type CheckoutFormData } from "../types";
 
 interface CheckoutPaymentStepProps {
   orderId: string;
-  initialInvoice?: InvoiceData | null;
+  initialInvoice?: PublicInvoiceData | null;
   checkoutData: CheckoutData;
   formData: CheckoutFormData;
   deliveryFee: number;
@@ -51,7 +51,7 @@ export default function CheckoutPaymentStep({
   onFinish,
 }: CheckoutPaymentStepProps) {
   const navigate = useNavigate();
-  const [invoice, setInvoice] = useState<InvoiceData | null>(
+  const [invoice, setInvoice] = useState<PublicInvoiceData | null>(
     initialInvoice || null,
   );
   const [isLoading, setIsLoading] = useState(!initialInvoice);
@@ -206,12 +206,10 @@ export default function CheckoutPaymentStep({
     trackingUrl: `${getPublicAppUrl()}/pay/${orderId}`,
   });
 
-  const targetCustomerPhone =
-    formData.phone_number || invoice?.customer_phone || "";
-  const customerReceiptWaLink = createWhatsappLink(
-    receiptMessage,
-    targetCustomerPhone,
-  );
+  const targetCustomerPhone = formData.phone_number || "";
+  const customerReceiptWaLink = targetCustomerPhone
+    ? createWhatsappLink(receiptMessage, targetCustomerPhone)
+    : "";
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fadeIn">
@@ -349,15 +347,17 @@ export default function CheckoutPaymentStep({
                 </div>
 
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <a
-                    href={customerReceiptWaLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <PhoneCall className="w-4 h-4" />
-                    <span>Kirim Bukti Pembayaran ke WhatsApp Saya</span>
-                  </a>
+                  {customerReceiptWaLink && (
+                    <a
+                      href={customerReceiptWaLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <PhoneCall className="w-4 h-4" />
+                      <span>Kirim Bukti Pembayaran ke WhatsApp Saya</span>
+                    </a>
+                  )}
 
                   <button
                     type="button"

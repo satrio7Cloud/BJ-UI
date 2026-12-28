@@ -12,27 +12,22 @@ import {
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
-import { getPublicAppUrl } from "../../../api/config";
 import {
   generateInvoiceApi,
   getInvoiceByOrderId,
   syncInvoiceStatusApi,
-  type InvoiceData,
+  type PublicInvoiceData,
 } from "../../../api/invoice";
 import Button from "../../../shared/components/Button";
 import { useCompanyProfile } from "../../../shared/hooks/useCompanyProfile";
 import { ensureSnapLoaded } from "../../../shared/utils/midtrans";
-import {
-  createWhatsappLink,
-  formatPaymentReceiptMessage,
-  WHATSAPP_NUMBER,
-} from "../../../shared/utils/whatsapp";
+import { WHATSAPP_NUMBER } from "../../../shared/utils/whatsapp";
 import OrderTracking from "./OrderTracking";
 
 export default function QrisPaymentPage() {
   const { orderId } = useParams<{ orderId: string }>();
   const { profile: officeProfile } = useCompanyProfile();
-  const [invoice, setInvoice] = useState<InvoiceData | null>(null);
+  const [invoice, setInvoice] = useState<PublicInvoiceData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -199,21 +194,6 @@ export default function QrisPaymentPage() {
 
   const isPaid = invoice.payment_status?.toUpperCase() === "PAID";
 
-  const receiptMessage = formatPaymentReceiptMessage({
-    customerName: invoice.customer_name || "",
-    invoiceNumber: invoice.invoice_number,
-    orderId: invoice.order_id,
-    serviceName: invoice.service_name || "",
-    plateNumber: invoice.vehicle_plate || "",
-    totalCost: invoice.total_cost || invoice.qris_amount || 0,
-    officeName: officeProfile.office_name,
-    trackingUrl: `${getPublicAppUrl()}/pay/${invoice.order_id}`,
-  });
-
-  const customerWaReceiptLink = invoice.customer_phone
-    ? createWhatsappLink(receiptMessage, invoice.customer_phone)
-    : "";
-
   // Format dates
   const formatDate = (dateStr: string) => {
     try {
@@ -286,20 +266,6 @@ export default function QrisPaymentPage() {
                 </p>
               </div>
 
-              {/* Action WhatsApp Receipt */}
-              {customerWaReceiptLink && (
-                <div className="pt-2 w-full">
-                  <a
-                    href={customerWaReceiptLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <PhoneCall size={16} />
-                    Kirim Bukti Pembayaran ke WhatsApp Saya
-                  </a>
-                </div>
-              )}
             </div>
           ) : (
             <div className="w-full flex flex-col items-center text-center space-y-3 py-2">
