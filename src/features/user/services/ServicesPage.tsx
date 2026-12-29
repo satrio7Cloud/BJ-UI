@@ -117,40 +117,46 @@ export default function ServicesPage() {
       <main className="flex-1 pt-4 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Hero Banner Section */}
-          <div className="relative bg-linear-to-r bg-from-[#031E15] via-[#042C20] to-[#0A3D2F] rounded-3xl overflow-hidden px-8 py-12 md:py-16 text-white mb-10 shadow-lg">
+          <div className="relative mb-10 overflow-hidden rounded-3xl bg-linear-to-r from-[#071F35] via-[#092D4B] to-[#123D5C] px-5 py-10 text-white shadow-xl shadow-[#092D4B]/15 sm:px-8 sm:py-12 md:py-16">
             <img
               src={heroImg}
-              alt="Car Banner Outline"
+              alt=""
               width={1280}
               height={720}
               loading="lazy"
               decoding="async"
-              className="absolute right-0 bottom-0 top-0 h-full w-[45%] object-cover pointer-events-none opacity-20 mix-blend-overlay hidden md:block"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[45%] object-cover opacity-20 mix-blend-overlay md:block"
+            />
+            <span
+              className="pointer-events-none absolute -right-10 -top-20 h-52 w-52 rounded-full border-white/5"
+              style={{ borderWidth: 26 }}
             />
 
             <div className="relative z-10 max-w-xl">
-              <span className="inline-block bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase mb-4">
+              <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4B817]/30 bg-[#F4B817]/10 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4B817]">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 Layanan Administrasi Kendaraan
               </span>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 leading-tight">
+              <h1 className="mb-4 text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl">
                 Pilih Layanan Anda
               </h1>
-              <p className="text-slate-300 text-sm md:text-base leading-relaxed mb-8">
+              <div className="mb-5 h-1.5 w-16 rounded-full bg-[#F4B817]" />
+              <p className="mb-8 text-sm leading-relaxed text-blue-100/80 md:text-base">
                 Temukan layanan administrasi kendaraan yang sesuai dengan
                 kebutuhan Anda.
               </p>
 
               {/* Search Input */}
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Search className="h-5 w-5 text-slate-400" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                  <Search className="h-5 w-5 text-[#A87500]" />
                 </div>
                 <input
                   type="text"
                   placeholder="Cari layanan (mis: STNK, Mutasi)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full pl-12 pr-4 py-4 border border-transparent rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 bg-white shadow-md transition-all placeholder:text-slate-400"
+                  className="block w-full rounded-2xl border border-transparent bg-white py-3.5 pl-12 pr-4 text-slate-900 shadow-md transition-all placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F4B817] sm:py-4"
                 />
               </div>
             </div>
@@ -158,15 +164,15 @@ export default function ServicesPage() {
 
           {/* Category Filter Chips */}
           <div className="mb-10">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2.5 sm:gap-3">
               {categories.map((category) => (
                 <button
                   key={category}
                   onClick={() => setSelectedCategory(category)}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all cursor-pointer border ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold transition-all sm:px-5 ${
                     selectedCategory === category
-                      ? "bg-[#007A53] border-[#007A53] text-white shadow-md shadow-emerald-900/15"
-                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900"
+                      ? "border-[#F4B817] bg-[#F4B817] text-[#092D4B] shadow-md shadow-amber-500/20"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-[#F4B817] hover:bg-amber-50 hover:text-[#092D4B]"
                   }`}
                 >
                   {getCategoryFilterIcon(category)}
@@ -178,21 +184,21 @@ export default function ServicesPage() {
 
           {/* Services Grid */}
           {loading ? (
-            <div className="flex justify-center items-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="h-8 w-8 animate-spin text-[#D99B08]" />
             </div>
           ) : error ? (
-            <div className="bg-red-50 text-red-600 p-4 rounded-xl text-center">
+            <div className="rounded-xl bg-red-50 p-4 text-center text-red-600">
               {error}
             </div>
           ) : filteredServices.length === 0 ? (
-            <div className="bg-slate-50 border border-slate-200 p-8 rounded-3xl text-center">
-              <p className="text-slate-500 text-lg">
+            <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center">
+              <p className="text-lg text-slate-500">
                 Tidak ada layanan yang ditemukan.
               </p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {filteredServices.map((service) => (
                 <ServiceCardItem
                   key={service.id}
@@ -209,58 +215,58 @@ export default function ServicesPage() {
           )}
 
           {/* Bottom Highlights Trust Banner */}
-          <div className="mt-16 bg-white border border-slate-200/80 rounded-3xl p-6 md:p-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="mt-16 grid grid-cols-1 gap-5 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:grid-cols-2 md:grid-cols-4 md:gap-6 md:p-8">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#092D4B] text-[#F4B817]">
+                <ShieldCheck className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800">
+                <h4 className="text-sm font-bold text-[#092D4B]">
                   Aman &amp; Terpercaya
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="mt-0.5 text-xs text-slate-500">
                   Data Anda terlindungi
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
-                <Zap className="w-6 h-6" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3C4] text-[#A87500]">
+                <Zap className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800">
+                <h4 className="text-sm font-bold text-[#092D4B]">
                   Proses Cepat
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="mt-0.5 text-xs text-slate-500">
                   Layanan cepat dan efisien
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <Headphones className="w-6 h-6" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3C4] text-[#A87500]">
+                <Headphones className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800">
+                <h4 className="text-sm font-bold text-[#092D4B]">
                   Dukungan 24/7
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="mt-0.5 text-xs text-slate-500">
                   Tim kami siap membantu
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-emerald-600 flex items-center justify-center shrink-0">
-                <CheckCircle className="w-6 h-6" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#092D4B] text-[#F4B817]">
+                <CheckCircle className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800">
+                <h4 className="text-sm font-bold text-[#092D4B]">
                   100% Transparan
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="mt-0.5 text-xs text-slate-500">
                   Tanpa biaya tersembunyi
                 </p>
               </div>

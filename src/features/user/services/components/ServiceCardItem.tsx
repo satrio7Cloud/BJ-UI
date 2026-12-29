@@ -26,59 +26,59 @@ export default function ServiceCardItem({
   const hasExpress = service.express_fee > 0;
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full group">
+    <div className="group flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl hover:shadow-blue-950/5 sm:p-6">
       <div className="mb-4">
         {/* Dynamic Category Icon Container */}
         <div
-          className={`w-12 h-12 rounded-2xl ${styles.bg} ${styles.text} flex items-center justify-center mb-4`}
+          className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#092D4B] text-[#F4B817] shadow-md transition-all duration-300 group-hover:rotate-3 group-hover:bg-[#F4B817] group-hover:text-[#092D4B]`}
         >
-          <styles.icon className="w-6 h-6" />
+          <styles.icon className="h-6 w-6" />
         </div>
 
         <span
-          className={`inline-block px-3 py-1.5 ${styles.bg} ${styles.text} text-[10px] font-extrabold uppercase tracking-wider rounded-lg mb-3`}
+          className={`mb-3 inline-block rounded-lg px-3 py-1.5 ${styles.bg} ${styles.text} text-[10px] font-extrabold uppercase tracking-wider`}
         >
           {service.category}
         </span>
 
-        <h3 className="text-lg font-bold text-slate-800 leading-tight group-hover:text-emerald-700 transition-colors">
+        <h3 className="text-lg font-extrabold leading-tight text-[#092D4B] transition-colors group-hover:text-[#A87500]">
           {service.service_name}
         </h3>
 
-        <p className="text-sm text-slate-500 mt-2 line-clamp-2">
+        <p className="mt-2 line-clamp-2 text-sm text-slate-500">
           {service.description ||
             `Layanan pengurusan ${service.service_name.toLowerCase()}`}
         </p>
       </div>
 
       <div className="mt-auto space-y-4">
-        <div className="bg-slate-50 p-1.5 border border-slate-200/50 rounded-2xl space-y-1">
+        <div className="space-y-1 rounded-2xl border border-slate-200/70 bg-[#F7FAFC] p-1.5">
           {/* Reguler Option */}
           <button
             type="button"
             onClick={() => onSelectPackage("reguler")}
-            className={`w-full flex items-center justify-between p-2.5 rounded-xl border transition-all text-left cursor-pointer ${
+            className={`flex w-full cursor-pointer items-center justify-between rounded-xl border p-2.5 text-left transition-all ${
               selectedPkg === "reguler"
-                ? "bg-white border-emerald-500 shadow-xs"
-                : "border-transparent hover:bg-slate-100/60"
+                ? "border-[#F4B817] bg-white shadow-xs"
+                : "border-transparent hover:bg-amber-50/60"
             }`}
           >
             <div className="flex items-center gap-2">
               <div
-                className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border ${
                   selectedPkg === "reguler"
-                    ? "border-emerald-500 bg-emerald-500"
+                    ? "border-[#F4B817] bg-[#F4B817]"
                     : "border-slate-300"
                 }`}
               >
                 {selectedPkg === "reguler" && (
-                  <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                  <div className="h-1.5 w-1.5 rounded-full bg-[#092D4B]" />
                 )}
               </div>
               <span
                 className={`text-xs font-bold ${
                   selectedPkg === "reguler"
-                    ? "text-emerald-700"
+                    ? "text-[#092D4B]"
                     : "text-slate-600"
                 }`}
               >
@@ -86,9 +86,9 @@ export default function ServiceCardItem({
               </span>
             </div>
             <span
-              className={`text-sm font-bold ${
+              className={`text-sm font-extrabold tabular-nums ${
                 selectedPkg === "reguler"
-                  ? "text-emerald-700"
+                  ? "text-[#092D4B]"
                   : "text-slate-500"
               }`}
             >
@@ -104,43 +104,43 @@ export default function ServiceCardItem({
             <button
               type="button"
               onClick={() => onSelectPackage("express")}
-              className={`w-full flex items-center justify-between p-2.5 rounded-xl border transition-all text-left cursor-pointer ${
+              className={`flex w-full cursor-pointer items-center justify-between rounded-xl border p-2.5 text-left transition-all ${
                 selectedPkg === "express"
-                  ? "bg-white border-[#007A53] shadow-xs"
-                  : "border-transparent hover:bg-slate-100/60"
+                  ? "border-[#F4B817] bg-white shadow-xs"
+                  : "border-transparent hover:bg-amber-50/60"
               }`}
             >
               <div className="flex items-center gap-2">
                 <div
-                  className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                  className={`flex h-3.5 w-3.5 items-center justify-center rounded-full border ${
                     selectedPkg === "express"
-                      ? "border-[#007A53] bg-[#007A53]"
+                      ? "border-[#F4B817] bg-[#F4B817]"
                       : "border-slate-300"
                   }`}
                 >
                   {selectedPkg === "express" && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                    <div className="h-1.5 w-1.5 rounded-full bg-[#092D4B]" />
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-xs font-bold ${
                       selectedPkg === "express"
-                        ? "text-[#007A53]"
+                        ? "text-[#092D4B]"
                         : "text-slate-600"
                     }`}
                   >
                     Express
                   </span>
-                  <span className="flex items-center gap-0.5 text-[9px] font-extrabold text-orange-600 bg-orange-100 px-1 py-0.2 rounded">
-                    <Zap className="w-2.5 h-2.5" /> Prioritas
+                  <span className="flex items-center gap-0.5 rounded bg-[#FFF3C4] px-1.5 py-0.5 text-[9px] font-extrabold text-[#A87500]">
+                    <Zap className="h-2.5 w-2.5" /> Prioritas
                   </span>
                 </div>
               </div>
               <span
-                className={`text-sm font-bold ${
+                className={`text-sm font-extrabold tabular-nums ${
                   selectedPkg === "express"
-                    ? "text-[#007A53]"
+                    ? "text-[#092D4B]"
                     : "text-slate-500"
                 }`}
               >
@@ -153,7 +153,7 @@ export default function ServiceCardItem({
           )}
         </div>
 
-        <p className="text-[10px] text-slate-400 text-center -mt-2">
+        <p className="-mt-2 text-center text-[10px] text-slate-400">
           * Harga belum termasuk biaya admin{" "}
           {(service.admin_fee || 0) > 0
             ? `Rp ${service.admin_fee.toLocaleString("id-ID")}`
@@ -165,13 +165,13 @@ export default function ServiceCardItem({
           variant="primary"
           size="full"
           onClick={onCheckout}
-          className="bg-[#007A53] hover:bg-[#006846] justify-between shadow-emerald-950/10 hover:shadow-emerald-950/20 group-hover:scale-[1.01] cursor-pointer"
+          className="justify-between rounded-xl bg-[#F4B817]! text-[#092D4B]! shadow-lg shadow-amber-500/20! hover:bg-[#FFD45C]! group-hover:scale-[1.01] cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <ShoppingCart className="w-4 h-4 text-emerald-200" />
+            <ShoppingCart className="h-4 w-4 text-[#092D4B]" />
             <span>Pesan Sekarang</span>
           </div>
-          <ArrowRight className="w-4 h-4 text-emerald-200 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="h-4 w-4 text-[#092D4B] transition-transform group-hover:translate-x-1" />
         </Button>
       </div>
     </div>

@@ -88,7 +88,7 @@ export default function Services() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.08, duration: 0.45 }}
-              className="group relative flex min-h-[265px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-amber-300 hover:shadow-xl hover:shadow-blue-950/5 sm:rounded-3xl sm:p-6"
+              className="group relative flex min-h-66.25 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-amber-300 hover:shadow-xl hover:shadow-blue-950/5 sm:rounded-3xl sm:p-6"
             >
               {/* CARD NUMBER */}
               <span className="absolute right-4 top-3 text-4xl font-black text-slate-100 transition-colors group-hover:text-amber-100">
